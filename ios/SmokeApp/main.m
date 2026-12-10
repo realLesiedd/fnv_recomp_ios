@@ -8,9 +8,13 @@
 #import <stdint.h>
 #import <errno.h>
 #import <string.h>
+#import "FNVMetalView.h"
 
 @interface SmokeViewController : UIViewController
 @end
+
+extern void fnv_ios_platform_attach(FNVMetalView *view);
+extern int fnv_ios_run_present_test(void);
 
 static NSString *RunAddressSpaceTest(void) {
     const size_t windowSize = (size_t)1ull << 32;
@@ -62,6 +66,13 @@ static NSString *RunRuntimeMemoryTest(void) {
     return [NSString stringWithFormat:@"FAIL — production mem.c test code %d", result];
 }
 
+static NSString *RunMetalPresentationTest(void) {
+    if (fnv_ios_run_present_test()) {
+        return @"PASS — FNV platform layer uploaded BGRA frames and presented them through native Metal";
+    }
+    return @"FAIL — CAMetalLayer presentation failed";
+}
+
 static NSString *RunDocumentsTest(void) {
     NSString *docs = NSSearchPathForDirectoriesInDomains(NSDocumentDirectory, NSUserDomainMask, YES).firstObject;
     if (docs.length == 0) return @"FAIL — Documents directory unavailable";
@@ -79,6 +90,7 @@ static NSString *RunDocumentsTest(void) {
 @implementation SmokeViewController {
     UITextView *_results;
     UILabel *_summary;
+    FNVMetalView *_metalView;
 }
 
 - (void)viewDidLoad {
@@ -92,10 +104,14 @@ static NSString *RunDocumentsTest(void) {
     title.numberOfLines = 2;
 
     UILabel *subtitle = [[UILabel alloc] init];
-    subtitle.text = [NSString stringWithFormat:@"ARM64 platform smoke test · %@",
+    subtitle.text = [NSString stringWithFormat:@"ARM64 + native Metal platform test · %@",
                      NSProcessInfo.processInfo.operatingSystemVersionString];
     subtitle.textColor = [UIColor colorWithWhite:0.78 alpha:1.0];
     subtitle.font = [UIFont systemFontOfSize:14];
+
+    _metalView = [[FNVMetalView alloc] initWithFrame:CGRectZero];
+    _metalView.layer.cornerRadius = 10;
+    _metalView.layer.masksToBounds = YES;
 
     _summary = [[UILabel alloc] init];
     _summary.textColor = UIColor.whiteColor;
@@ -119,12 +135,12 @@ static NSString *RunDocumentsTest(void) {
     [run addTarget:self action:@selector(runChecks) forControlEvents:UIControlEventTouchUpInside];
 
     UILabel *note = [[UILabel alloc] init];
-    note.text = @"This is an engineering test app, not the game. The translated Fallout code and your game files are not included. The next gate is linking the locally generated game code to the iOS runtime.";
+    note.text = @"This is an engineering test app, not the game. The translated Fallout code and your game files are not included. The next gate is connecting the D3D9 software renderer to this Metal presentation path and linking your locally generated game code.";
     note.textColor = [UIColor colorWithWhite:0.68 alpha:1.0];
     note.font = [UIFont systemFontOfSize:12];
     note.numberOfLines = 0;
 
-    UIStackView *stack = [[UIStackView alloc] initWithArrangedSubviews:@[title, subtitle, _summary, _results, run, note]];
+    UIStackView *stack = [[UIStackView alloc] initWithArrangedSubviews:@[title, subtitle, _metalView, _summary, _results, run, note]];
     stack.axis = UILayoutConstraintAxisVertical;
     stack.spacing = 12;
     stack.translatesAutoresizingMaskIntoConstraints = NO;
@@ -135,10 +151,16 @@ static NSString *RunDocumentsTest(void) {
         [stack.trailingAnchor constraintEqualToAnchor:self.view.safeAreaLayoutGuide.trailingAnchor constant:-28],
         [stack.topAnchor constraintEqualToAnchor:self.view.safeAreaLayoutGuide.topAnchor constant:20],
         [stack.bottomAnchor constraintLessThanOrEqualToAnchor:self.view.safeAreaLayoutGuide.bottomAnchor constant:-18],
-        [_results.heightAnchor constraintGreaterThanOrEqualToConstant:190],
+        [_metalView.heightAnchor constraintEqualToConstant:124],
+        [_results.heightAnchor constraintGreaterThanOrEqualToConstant:150],
         [run.heightAnchor constraintEqualToConstant:46]
     ]];
 
+    fnv_ios_platform_attach(_metalView);
+}
+
+- (void)viewDidAppear:(BOOL)animated {
+    [super viewDidAppear:animated];
     [self runChecks];
 }
 
@@ -147,6 +169,7 @@ static NSString *RunDocumentsTest(void) {
         [@"4 GiB guest address window: " stringByAppendingString:RunAddressSpaceTest()],
         RunThreadTest(),
         RunRuntimeMemoryTest(),
+        RunMetalPresentationTest(),
         RunDocumentsTest()
     ];
     NSUInteger passed = 0;
