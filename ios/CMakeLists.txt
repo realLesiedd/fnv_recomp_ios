@@ -83,6 +83,15 @@ target_link_libraries(fnv_runtime_ios PRIVATE
 # assumption first: whether the process can reserve and commit the 4 GiB guest
 # address window used by mem.c. It intentionally does not pretend to run FNV:
 # no generated game code or proprietary game data is present in this build.
+# Link the real guest VirtualAlloc implementation into the smoke app so an iPhone run
+# validates mem.c itself, not just an app-local mmap approximation.
+add_library(fnv_memory_smoke STATIC
+    "${FNV_ROOT}/rt/mem.c"
+    SmokeApp/runtime_smoke.c
+)
+target_include_directories(fnv_memory_smoke PRIVATE "${FNV_ROOT}/rt")
+target_compile_definitions(fnv_memory_smoke PRIVATE FNV_IOS=1)
+
 add_executable(FNVRecompSmoke MACOSX_BUNDLE SmokeApp/main.m)
 set_target_properties(FNVRecompSmoke PROPERTIES
     OUTPUT_NAME "FNVRecompSmoke"
@@ -91,4 +100,8 @@ set_target_properties(FNVRecompSmoke PROPERTIES
     XCODE_ATTRIBUTE_CODE_SIGNING_REQUIRED "NO"
     XCODE_ATTRIBUTE_IPHONEOS_DEPLOYMENT_TARGET "16.0"
 )
-target_link_libraries(FNVRecompSmoke PRIVATE "-framework UIKit" "-framework Foundation")
+target_link_libraries(FNVRecompSmoke PRIVATE
+    fnv_memory_smoke
+    "-framework UIKit"
+    "-framework Foundation"
+)
