@@ -4,7 +4,7 @@ Last updated: 2026-12-10. This roadmap is maintained in GitHub alongside the cod
 
 ## Current milestone — Import-ready iOS bring-up app
 
-**Build produced.** The latest source-only unsigned iOS ARM64 smoke IPA built and uploaded in [Actions run #48664783089](https://github.com/realLesiedd/fnv_recomp_ios/actions/runs/48664783089). It does not include generated game code.
+**Build produced.** The latest source-only unsigned iOS ARM64 smoke IPA built and uploaded in [Actions run #48665816304](https://github.com/realLesiedd/fnv_recomp_ios/actions/runs/48665816304). It does not include generated game code.
 
 | Work item | Status | Evidence / tracking |
 |---|---|---|
