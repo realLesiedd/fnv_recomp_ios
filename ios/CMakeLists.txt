@@ -31,33 +31,14 @@ foreach(_fnv_ffmpeg_file IN ITEMS
 endforeach()
 message(STATUS "FNV: using FFmpeg headers and static libraries from ${FFMPEG_ROOT}")
 
-include(FetchContent)
-set(SDL_SHARED OFF CACHE BOOL "Build SDL as a static library" FORCE)
-set(SDL_STATIC ON CACHE BOOL "Build SDL as a static library" FORCE)
-set(SDL_TEST OFF CACHE BOOL "Do not build SDL test programs" FORCE)
-set(SDL_TESTS OFF CACHE BOOL "Do not build SDL tests" FORCE)
-set(SDL_INSTALL_TESTS OFF CACHE BOOL "Do not install SDL tests" FORCE)
-FetchContent_Declare(
-    SDL2
-    GIT_REPOSITORY https://github.com/libsdl-org/SDL.git
-    GIT_TAG release-2.32.10
-    GIT_SHALLOW TRUE
-)
-FetchContent_MakeAvailable(SDL2)
-
-if(TARGET SDL2::SDL2-static)
-    set(FNV_SDL_TARGET SDL2::SDL2-static)
-elseif(TARGET SDL2-static)
-    set(FNV_SDL_TARGET SDL2-static)
-else()
-    message(FATAL_ERROR "SDL2 2.32.10 did not define its static library target.")
-endif()
-
 # Compile the actual FNV Windows-API/runtime and D3D9 software-renderer sources
 # as arm64 iOS objects. The generated gen/ tree is deliberately absent: it is
 # created locally from the owner's own FalloutNV.exe and is never uploaded to CI.
 file(GLOB FNV_RUNTIME_SOURCES CONFIGURE_DEPENDS "${FNV_ROOT}/rt/*.c")
-list(REMOVE_ITEM FNV_RUNTIME_SOURCES "${FNV_ROOT}/rt/platform_null.c")
+list(REMOVE_ITEM FNV_RUNTIME_SOURCES
+    "${FNV_ROOT}/rt/platform_null.c"
+    "${FNV_ROOT}/rt/platform_sdl.c"
+)
 add_library(fnv_runtime_ios OBJECT ${FNV_RUNTIME_SOURCES})
 target_include_directories(fnv_runtime_ios PRIVATE
     "${FNV_ROOT}/rt"
@@ -74,9 +55,27 @@ target_compile_options(fnv_runtime_ios PRIVATE
     -Wno-unused-parameter
 )
 target_link_libraries(fnv_runtime_ios PRIVATE
-    ${FNV_SDL_TARGET}
     ${FFMPEG_AVCODEC_LIBRARY}
     ${FFMPEG_AVUTIL_LIBRARY}
+)
+
+# iOS implements rt/platform.h natively with UIKit and CAMetalLayer. This is
+# the same presentation boundary used by the desktop SDL backend, not a demo-only
+# view, so the runtime can link it when the game target is assembled.
+add_library(fnv_platform_ios STATIC
+    platform_ios.m
+    SmokeApp/FNVMetalView.m
+)
+target_include_directories(fnv_platform_ios PUBLIC
+    "${FNV_ROOT}/rt"
+    "${CMAKE_CURRENT_LIST_DIR}/SmokeApp"
+)
+target_compile_options(fnv_platform_ios PRIVATE -fobjc-arc)
+target_link_libraries(fnv_platform_ios PRIVATE
+    "-framework UIKit"
+    "-framework Foundation"
+    "-framework Metal"
+    "-framework QuartzCore"
 )
 
 # This is a real iOS app bundle used to exercise the most important platform
@@ -93,6 +92,11 @@ target_include_directories(fnv_memory_smoke PRIVATE "${FNV_ROOT}/rt")
 target_compile_definitions(fnv_memory_smoke PRIVATE FNV_IOS=1)
 
 add_executable(FNVRecompSmoke MACOSX_BUNDLE SmokeApp/main.m)
+target_include_directories(FNVRecompSmoke PRIVATE
+    "${FNV_ROOT}/rt"
+    "${CMAKE_CURRENT_LIST_DIR}/SmokeApp"
+)
+target_compile_options(FNVRecompSmoke PRIVATE -fobjc-arc)
 set_target_properties(FNVRecompSmoke PROPERTIES
     OUTPUT_NAME "FNVRecompSmoke"
     MACOSX_BUNDLE_INFO_PLIST "${CMAKE_CURRENT_LIST_DIR}/SmokeApp/Info.plist.in"
@@ -102,6 +106,9 @@ set_target_properties(FNVRecompSmoke PROPERTIES
 )
 target_link_libraries(FNVRecompSmoke PRIVATE
     fnv_memory_smoke
+    fnv_platform_ios
     "-framework UIKit"
     "-framework Foundation"
+    "-framework Metal"
+    "-framework QuartzCore"
 )
