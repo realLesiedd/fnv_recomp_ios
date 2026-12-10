@@ -1,3 +1,4 @@
+#include <stdint.h>
 #import <UIKit/UIKit.h>
 #import <Metal/Metal.h>
 #import <QuartzCore/CAMetalLayer.h>
