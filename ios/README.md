@@ -1,7 +1,7 @@
 # iOS target
 
-This directory contains the iOS arm64 build target and the UIKit smoke app.
+This directory contains the iOS ARM64 runtime build, a native UIKit/CAMetalLayer implementation of rt/platform.h, and the Metal-enabled smoke app.
 
-A smoke-test IPA has been built successfully by GitHub Actions. It compiles the FNV runtime sources for ARM64 and links the production guest-memory allocator into the smoke app. The app is an engineering test, not a playable Fallout: New Vegas build.
+The latest successful build compiles the FNV D3D9 software-renderer sources and packages an unsigned IPA. The app exercises the production guest-memory allocator and presents a synthetic BGRA frame through the new Metal platform layer. It is an engineering test, not a playable Fallout: New Vegas build.
 
 See [the tested build instructions](BUILDING.md), [the port status](../docs/IOS_PORT_STATUS.md), and [the research notes](../docs/IOS_RECOMP_RESEARCH.md).
