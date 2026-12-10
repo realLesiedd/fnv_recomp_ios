@@ -1,0 +1,60 @@
+# iOS port roadmap
+
+Last updated: 2026-12-10. This roadmap is maintained in GitHub alongside the code. Work is not marked complete until the relevant build or device test has actually passed.
+
+## Current milestone — Import-ready iOS bring-up app
+
+<badge>Build produced</badge> The latest unsigned iOS ARM64 IPA built successfully in [Actions run #48562332071](https://github.com/realLesiedd/fnv_recomp_ios/actions/runs/48562332071).
+
+| Work item | Status | Evidence / tracking |
+|---|---|---|
+| iOS ARM64 app target and packaging | Complete | [Actions run #48562332071](https://github.com/realLesiedd/fnv_recomp_ios/actions/runs/48562332071) |
+| Production guest-memory test | Passed on device (previous build) | [Development log](docs/DEVELOPMENT_LOG.md) |
+| Native Metal presentation test | Passed on device (previous build) | [Development log](docs/DEVELOPMENT_LOG.md) |
+| Separate decrypted EXE / Data import UI | Built; device test pending | [Issue #3](https://github.com/realLesiedd/fnv_recomp_ios/issues/3) |
+| Confirm local import persistence and replacement | Pending | [Issue #3](https://github.com/realLesiedd/fnv_recomp_ios/issues/3) |
+
+## Next milestones
+
+### 1. Verify game-file imports on device
+- [ ] Import decrypted `FalloutNV.exe` separately.
+- [ ] Import the game's `Data` folder separately.
+- [ ] Confirm the status display, persistence after relaunch, and replacement behavior.
+- [ ] Confirm the files remain in the app's private container.
+- Tracking: [#3 — Verify separate imports on a physical iPhone](https://github.com/realLesiedd/fnv_recomp_ios/issues/3).
+
+### 2. Local ARM64 game-code generation
+- [ ] Audit the exact upstream generator version, expected executable version, and required metadata.
+- [ ] Decide whether generation runs on the iPhone or on the user's own Mac; do not assume iPhone resources are sufficient.
+- [ ] Implement a user-controlled local-only generation workflow.
+- [ ] Compile generated C sources for iOS ARM64 without committing or uploading `gen/`.
+- [ ] Document validation, storage size, progress, cancellation, and recovery.
+- Tracking: [#4 — Local game-code generation workflow](https://github.com/realLesiedd/fnv_recomp_ios/issues/4).
+
+### 3. Runtime bootstrap and actual rendering
+- [ ] Expose an iOS-safe runtime start/stop entry point rather than invoking desktop `main()` unchanged.
+- [ ] Configure executable, game-data, save, settings, and log paths inside the app container.
+- [ ] Initialize runtime subsystems and guest threads in a controlled worker.
+- [ ] Feed an actual D3D9 software-renderer BGRA frame to `plat_present()` and Metal.
+- [ ] Implement app pause/resume and orderly shutdown.
+- Tracking: [#5 — Connect runtime entry point to iOS lifecycle](https://github.com/realLesiedd/fnv_recomp_ios/issues/5).
+
+### 4. Playability and performance
+- [ ] Implement touch controls and map keyboard/mouse input.
+- [ ] Add controller support using the iOS game-controller APIs.
+- [ ] Implement audio output and route changes.
+- [ ] Benchmark the CPU software renderer on the physical iPhone.
+- [ ] If software rendering is too slow, evaluate a purpose-built Metal D3D9 backend before taking on DXVK/MoltenVK.
+- [ ] Validate startup, menus, a repeatable in-game scene, saves, suspend/resume, and stability.
+
+### 5. Distribution
+- [ ] Establish signing with the user's own Apple development identity.
+- [ ] Produce a signed installable test build.
+- [ ] Keep game inputs, generated code, saves, and signing credentials out of GitHub and hosted CI artifacts.
+
+## Project rules
+- Update this roadmap when work starts, changes status, or is blocked.
+- Record every change in [CHANGELOG.md](CHANGELOG.md) and [docs/DEVELOPMENT_LOG.md](docs/DEVELOPMENT_LOG.md).
+- Link implementation commits, CI runs, and GitHub issues where available.
+- Never mark a feature complete based only on code compiling if it needs physical-device validation.
+- The decrypted executable, Data folder, generated `gen/` output, saves, and signing credentials remain local to the user.
