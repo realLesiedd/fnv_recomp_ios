@@ -38,6 +38,7 @@ int fnv_ios_platform_last_present_ok(void) {
 }
 
 int fnv_ios_run_present_test(void) {
+    if (!plat_init()) return 0;
     const int width = 640, height = 360;
     uint32_t *frame = calloc((size_t)width * height, sizeof(uint32_t));
     if (!frame) return 0;
