@@ -1,0 +1,48 @@
+# Changelog
+
+All notable project changes are recorded here. Entries distinguish code/build milestones from physical-device verification.
+
+## [0.2.0-dev] — 2026-12-10
+
+### Added
+- Native iOS UIKit and `CAMetalLayer` platform implementation for the runtime's BGRA `plat_present()` boundary.
+- Metal smoke test that draws a synthetic colour-bar/checkerboard frame.
+- Separate Files document pickers for the decrypted `FalloutNV.exe` and the game's `Data` folder.
+- Local app-container storage under `Documents/GameInput/`.
+- Import status display showing executable size and Data folder item count.
+- GitHub Actions iOS ARM64 workflow that builds the runtime and packages an unsigned IPA.
+- Project changelog, dated development log, roadmap, and GitHub issue tracking.
+
+### Fixed
+- iOS compile issues in the separate import flow by using Uniform Type Identifiers supported by the target SDK.
+- iOS link failure by linking the `UniformTypeIdentifiers` framework.
+- Executable picker validation so it rejects a folder and requires the expected `FalloutNV.exe` filename.
+
+### Verified
+- iOS ARM64 runtime and app compile succeeded in GitHub Actions run [#48562332071](https://github.com/realLesiedd/fnv_recomp_ios/actions/runs/48562332071).
+- Unsigned IPA packaged and uploaded as artifact `FNV-iOS-Smoke-IPA`.
+- Earlier Metal-enabled build was run by the user on a physical iPhone and visibly presented the synthetic Metal test pattern.
+- Earlier physical-device run passed the then-current guest-memory, threading, and sandbox checks.
+
+### Not yet verified / not included
+- New separate file-import flow has not yet been confirmed on the physical iPhone.
+- App stores the user's files locally; it does not yet generate the translated game code or launch FNV.
+- The Metal test is synthetic; no actual game-rendered frame has been shown.
+- Current app is a bring-up/import app, not a playable Fallout: New Vegas build.
+
+## [0.1.0-dev] — 2026-12-10
+
+### Added
+- Initial iOS ARM64 CMake and toolchain foundation.
+- Imported upstream runtime and D3D9 software-renderer sources required for porting.
+- Guest-memory smoke test linked against the production `rt/mem.c` allocator.
+- macOS GitHub Actions build and unsigned IPA packaging workflow.
+
+### Verified
+- First iOS ARM64 smoke IPA built and was installed/run on the user's iPhone.
+- Production FNV guest-memory allocator passed a 4 GiB reserve/commit/query/release test on device.
+- pthread creation/join and app Documents read/write passed on device.
+
+---
+
+The canonical project history is the Git commit history on `ios/port-foundation` and the linked pull request. Add a dated entry here for every user-visible build milestone.
