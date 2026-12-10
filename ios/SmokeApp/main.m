@@ -17,6 +17,8 @@
 extern void fnv_ios_platform_attach(FNVMetalView *view);
 extern int fnv_ios_run_present_test(void);
 
+static const unsigned long long kSupportedGogExeSize = 16084808ULL;
+
 static NSString *GameInputDirectory(void) {
     NSString *docs = NSSearchPathForDirectoriesInDomains(NSDocumentDirectory, NSUserDomainMask, YES).firstObject;
     return [docs stringByAppendingPathComponent:@"GameInput"];
@@ -142,7 +144,7 @@ static NSString *RunDocumentsTest(void) {
     UIButton *run = [self makeButton:@"Run platform checks again" action:@selector(runChecks)];
 
     UILabel *note = [[UILabel alloc] init];
-    note.text = @"Engineering build: game execution and rendering are not connected yet. The imported executable and Data folder are kept locally for the next integration step.";
+    note.text = @"Engineering build: game execution and rendering are not connected yet. Use FalloutNV.exe 1.4.0.525 from the DRM-free GOG release; Steam's executable is encrypted and cannot be used for recompilation. The Steam Data folder is supported. Imported files stay local.";
     note.textColor = [UIColor colorWithWhite:0.68 alpha:1.0];
     note.font = [UIFont systemFontOfSize:12]; note.numberOfLines = 0;
 
@@ -185,8 +187,14 @@ static NSString *RunDocumentsTest(void) {
     NSString *data = [root stringByAppendingPathComponent:@"Data"];
     NSDictionary *exeAttrs = [fm attributesOfItemAtPath:exe error:nil];
     NSArray *items = [fm contentsOfDirectoryAtPath:data error:nil];
-    _exeStatus.text = exeAttrs ? [NSString stringWithFormat:@"Executable: imported locally · %.1f MB", [exeAttrs fileSize] / 1048576.0]
-                               : @"Executable: not imported";
+    if (!exeAttrs) {
+        _exeStatus.text = @"Executable: not imported";
+    } else {
+        unsigned long long size = [exeAttrs[NSFileSize] unsignedLongLongValue];
+        _exeStatus.text = size == kSupportedGogExeSize
+            ? [NSString stringWithFormat:@"Executable: imported locally · %.1f MB · fingerprint check still required", size / 1048576.0]
+            : [NSString stringWithFormat:@"Executable: unsupported file size · %.1f MB", size / 1048576.0];
+    }
     _dataStatus.text = items.count ? [NSString stringWithFormat:@"Game Data: imported locally · %lu top-level items", (unsigned long)items.count]
                                    : @"Game Data: not imported";
 }
@@ -272,6 +280,15 @@ static NSString *RunDocumentsTest(void) {
         BOOL sourceExists = [fm fileExistsAtPath:readURL.path isDirectory:&isDirectory];
         if (!copyError && kind == 1 && (!sourceExists || isDirectory || ![[readURL.lastPathComponent lowercaseString] isEqualToString:@"falloutnv.exe"]))
             copyError = [NSError errorWithDomain:@"FNVImport" code:1 userInfo:@{NSLocalizedDescriptionKey:@"Choose the decrypted FalloutNV.exe file (not a folder)."}];
+        if (!copyError && kind == 1) {
+            NSDictionary *attributes = [fm attributesOfItemAtPath:readURL.path error:&copyError];
+            unsigned long long size = [attributes[NSFileSize] unsignedLongLongValue];
+            if (!copyError && size != kSupportedGogExeSize) {
+                copyError = [NSError errorWithDomain:@"FNVImport" code:5 userInfo:@{
+                    NSLocalizedDescriptionKey:[NSString stringWithFormat:@"Unsupported FalloutNV.exe size (%llu bytes). The supported DRM-free GOG 1.4.0.525 executable is %llu bytes. Steam's executable is encrypted; its Data folder can still be imported.", size, kSupportedGogExeSize]
+                }];
+            }
+        }
         if (!copyError && kind == 2 && (!sourceExists || !isDirectory))
             copyError = [NSError errorWithDomain:@"FNVImport" code:2 userInfo:@{NSLocalizedDescriptionKey:@"Choose the game's Data folder."}];
         if (!copyError && kind == 2) {

@@ -38,6 +38,18 @@ This is the chronological engineering record for the iOS port. Entries state wha
 - Replace process termination with cooperative runtime shutdown and define the lifecycle behavior for suspend/resume.
 - Implement UIKit input/event handoff and safe Metal presentation from the runtime worker.
 
+## 2026-12-10 — Reject unsupported Steam executable imports
+
+**Change**
+- The executable picker now checks the imported file size against upstream's supported DRM-free GOG 1.4.0.525 size and explains why the encrypted Steam executable is unsupported. The separate Steam `Data/` import remains available.
+- The import status distinguishes a size match from full fingerprint validation; matching size alone is not treated as proof that the executable is supported.
+
+**Verification**
+- Source change only; no user executable was read, imported, fingerprinted, or uploaded. The source-only iOS IPA build is pending. No physical importer test or gameplay test was performed.
+
+**Remaining**
+- Build the updated smoke IPA and test the GOG executable rejection/acceptance path on a physical iPhone. Actual generator fingerprint validation remains the authoritative compatibility check.
+
 ## 2026-12-10 — Audit local game-code generator inputs
 
 **Change**

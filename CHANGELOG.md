@@ -29,6 +29,7 @@ All notable project changes are recorded here. Entries distinguish code/build mi
 - Project changelog, dated development log, roadmap, and GitHub issue tracking.
 
 ### Fixed
+- The executable importer now rejects files whose size does not match the supported DRM-free GOG 1.4.0.525 executable, explains that Steam's encrypted executable is unsupported, and leaves Steam `Data/` import available. The fingerprint check is still required before generation.
 - Import replacement now copies into a temporary sibling path before swapping it into place, preserving the previous import when the incoming copy fails and attempting restoration if installation fails.
 - iOS compile issues in the separate import flow by using Uniform Type Identifiers supported by the target SDK.
 - iOS link failure by linking the `UniformTypeIdentifiers` framework.

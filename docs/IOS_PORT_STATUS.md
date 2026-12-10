@@ -19,7 +19,7 @@ Last updated: 2026-12-10
 
 ## Build and app behavior
 
-The latest app exposes two separate Files import actions:
+The latest verified app exposes two separate Files import actions:
 1. Select a regular file named `FalloutNV.exe` (the user's decrypted executable).
 2. Select the game's `Data` folder.
 
@@ -27,7 +27,7 @@ Each is copied into the app's private container:
 - `Documents/GameInput/FalloutNV.exe`
 - `Documents/GameInput/Data/`
 
-The staged replacement update passed hosted iOS ARM64 compilation and IPA packaging in [Actions run #48647884390](https://github.com/realLesiedd/fnv_recomp_ios/actions/runs/48647884390). It copies replacements to a temporary sibling first, then moves the current import aside and installs the staged copy; on installation failure it attempts to restore the previous copy. The updated flow has not yet been confirmed on a physical iPhone with actual imported game files. The importer stores inputs only; it does not yet run the generator or game.
+The staged replacement update passed hosted iOS ARM64 compilation and IPA packaging in [Actions run #48647884390](https://github.com/realLesiedd/fnv_recomp_ios/actions/runs/48647884390). A follow-up source change rejects executable files whose size differs from the supported GOG release size and displays the encrypted Steam executable limitation; its iOS build is pending. The import flow, including replacement, has not yet been confirmed on a physical iPhone with actual imported game files. The importer stores inputs only; it does not yet run the generator or game.
 
 ## Architecture
 
