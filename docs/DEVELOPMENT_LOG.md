@@ -21,6 +21,23 @@ This is the chronological engineering record for the iOS port. Entries state wha
 - Run locally with the supported executable and pinned checkouts; observe the upstream fingerprint result and generation output.
 - Add generated ARM64 compilation to a local iOS build without exposing it to hosted CI.
 
+## 2026-12-10 — Audit runtime lifecycle entry points
+
+**Findings**
+- `rt/main.c` currently performs all setup and calls the guest PE entry point synchronously from process `main()`.
+- `rt_exit()` calls `_exit()` on iOS/Unix builds, which is unsuitable for a UIKit app lifecycle.
+- The iOS platform layer's `plat_pump()` and `plat_quit_requested()` are placeholders. `rt/user32.c` invokes them from guest message polling, but there is no UIKit input queue or pause/resume coordination.
+- D3D9 software frames call `plat_present()` on the caller's runtime thread; the current Metal view mutates drawable state and waits for completion. A thread-safe presentation handoff is still needed.
+
+**Verification**
+- Read the existing `rt/main.c`, `rt/api.c`, `rt/user32.c`, `rt/d3d9.c`, `rt/platform.h`, `ios/platform_ios.m`, and `ios/SmokeApp/FNVMetalView.m` call paths.
+- Audit only; no runtime/game code was launched and no gameplay or game-rendered frame was tested.
+
+**Remaining**
+- Add explicit worker start/stop and app-container path configuration after local generated code can be built.
+- Replace process termination with cooperative runtime shutdown and define the lifecycle behavior for suspend/resume.
+- Implement UIKit input/event handoff and safe Metal presentation from the runtime worker.
+
 ## 2026-12-10 — Audit local game-code generator inputs
 
 **Change**

@@ -37,10 +37,10 @@ Last updated: 2026-12-10. This roadmap is maintained in GitHub alongside the cod
 - Tracking: [#4 — Local game-code generation workflow](https://github.com/realLesiedd/fnv_recomp_ios/issues/4).
 
 ### 3. Runtime bootstrap and actual rendering
-- [ ] Expose an iOS-safe runtime start/stop entry point rather than invoking desktop `main()` unchanged.
+- [ ] Expose an iOS-safe runtime start/stop entry point rather than invoking desktop `main()` unchanged. Current audit: `rt/main.c` runs initialization/guest entry synchronously and `rt_exit()` terminates the process; iOS `plat_pump()` has no event handling yet.
 - [ ] Configure executable, game-data, save, settings, and log paths inside the app container.
 - [ ] Initialize runtime subsystems and guest threads in a controlled worker.
-- [ ] Feed an actual D3D9 software-renderer BGRA frame to `plat_present()` and Metal.
+- [ ] Hand input and Metal presentation safely between UIKit's main thread and the runtime worker, then feed an actual D3D9 software-renderer BGRA frame to `plat_present()`.
 - [ ] Implement app pause/resume and orderly shutdown.
 - Tracking: [#5 — Connect runtime entry point to iOS lifecycle](https://github.com/realLesiedd/fnv_recomp_ios/issues/5).
 

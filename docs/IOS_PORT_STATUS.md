@@ -35,6 +35,8 @@ FNV game logic is generated ahead of time as C and compiled to ARM64. It is not 
 
 The runtime's 4 GiB guest-memory window is implemented in `rt/mem.c`. The D3D9 front end includes a CPU software rasterizer; its BGRA output reaches `plat_present()`. iOS now has a UIKit/Metal implementation of that presentation boundary. The Metal test currently uses a synthetic frame, not a frame rendered by the game.
 
+The runtime lifecycle is not connected to UIKit yet. `rt/main.c` performs initialization and enters guest code synchronously, `rt_exit()` terminates the process, and the current iOS `plat_pump()` stub does not process UIKit input. A worker lifecycle, cooperative shutdown, and safe main-thread input/presentation handoff are still required before the real renderer can be exercised.
+
 DXVK/MoltenVK is not assumed to work merely because MoltenVK exists. First connect the software-renderer framebuffer and benchmark it on-device. Only then decide whether a dedicated Metal D3D9 backend or another route is needed.
 
 ## Local generator audit
