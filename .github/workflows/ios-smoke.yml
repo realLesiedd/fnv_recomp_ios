@@ -39,7 +39,7 @@ jobs:
       - name: Install build tools
         run: brew install cmake ninja
       - name: Build FFmpeg Bink decoders for iOS arm64
-        run: tools/build_ffmpeg_ios.sh "$RUNNER_TEMP/ffmpeg-ios"
+        run: bash tools/build_ffmpeg_ios.sh "$RUNNER_TEMP/ffmpeg-ios"
       - name: Configure iOS device build
         run: |
           cmake -S ios -B "$RUNNER_TEMP/fnv-ios-build" -G Ninja \
@@ -52,7 +52,7 @@ jobs:
       - name: Compile the iOS runtime and app bundle
         run: cmake --build "$RUNNER_TEMP/fnv-ios-build" --parallel 4
       - name: Package unsigned IPA
-        run: tools/package_ios_smoke.sh "$RUNNER_TEMP/fnv-ios-build" "$RUNNER_TEMP/fnv-ios-dist"
+        run: bash tools/package_ios_smoke.sh "$RUNNER_TEMP/fnv-ios-build" "$RUNNER_TEMP/fnv-ios-dist"
       - name: Upload IPA
         uses: actions/upload-artifact@v4
         with:
