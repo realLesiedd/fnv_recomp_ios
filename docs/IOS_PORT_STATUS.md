@@ -2,36 +2,49 @@
 
 Last updated: 2026-12-10
 
-## Verified
+## Current verified build
 
-- [x] iOS ARM64 app builds with the iPhoneOS SDK.
-- [x] Production FNV `rt/mem.c` allocator has passed on the user's physical iPhone: 4 GiB reservation, commit, query and release.
-- [x] pthread creation/join and app Documents read/write passed on the user's physical iPhone.
-- [x] Native UIKit/CAMetalLayer path compiled and a synthetic BGRA frame was visibly presented on the user's iPhone.
-- [x] The FNV D3D9 software-renderer sources compile for iOS ARM64.
-- [x] App has separate document pickers for decrypted `FalloutNV.exe` and the game `Data` directory. Each is copied to `Documents/GameInput/` in the app container.
-- [ ] Build and verify the new separate-import IPA.
-- [ ] Verify importing the actual executable and Data directory from Files on a physical iPhone.
-- [ ] Add a local, user-controlled game-code generation path; keep original inputs and generated code off hosted CI.
-- [ ] Link generated code, start the game runtime, and route actual D3D9 software-renderer frames to Metal.
-- [ ] Implement touch/controller/audio/lifecycle and verify gameplay.
+- [x] iOS ARM64 bring-up app compiles using the iPhoneOS SDK.
+- [x] Native UIKit/`CAMetalLayer` implementation of the runtime's BGRA presentation boundary compiles.
+- [x] The previous Metal-enabled build was launched by the user on a physical iPhone; the supplied screenshot showed the expected synthetic colour-bar/checkerboard output.
+- [x] Production FNV `rt/mem.c` guest allocator passed on the user's physical iPhone: 4 GiB reservation, page commit, query and release.
+- [x] pthread create/join and app Documents read/write passed on the user's physical iPhone.
+- [x] FNV runtime C sources and D3D9 software-renderer source compile for iOS ARM64.
+- [x] Separate picker UI for decrypted `FalloutNV.exe` and game `Data` folder is included in the latest successful IPA.
+- [x] Latest importer build packaged and uploaded successfully: [GitHub Actions #48562332071](https://github.com/realLesiedd/fnv_recomp_ios/actions/runs/48562332071).
+- [ ] Verify the new importer flow on a physical iPhone using the user's own files.
+- [ ] Verify imported files persist after force-quit/relaunch and can be replaced independently.
+
+## Build and app behavior
+
+The latest app exposes two separate Files import actions:
+1. Select a regular file named `FalloutNV.exe` (the user's decrypted executable).
+2. Select the game's `Data` folder.
+
+Each is copied into the app's private container:
+- `Documents/GameInput/FalloutNV.exe`
+- `Documents/GameInput/Data/`
+
+The importer build has passed hosted iOS ARM64 compile and packaging. It has not yet been confirmed on-device with actual imported game files. The app stores the inputs only; it does not yet run the generator or game.
 
 ## Architecture
 
-FNV's game logic is generated ahead of time as C and compiled to ARM64. It is not a runtime Windows emulator and does not require a runtime x86 CPU JIT for translated game logic. The existing D3D9 front end has a CPU software rasterizer whose present boundary passes BGRA frames through `plat_present()`. iOS now has a native UIKit/Metal implementation of that platform boundary. The smoke app tests that boundary using a synthetic frame.
+FNV game logic is generated ahead of time as C and compiled to ARM64. It is not a runtime Windows emulator and does not require a runtime x86 CPU JIT for the translated game logic.
 
-## File handling
+The runtime's 4 GiB guest-memory window is implemented in `rt/mem.c`. The D3D9 front end includes a CPU software rasterizer; its BGRA output reaches `plat_present()`. iOS now has a UIKit/Metal implementation of that presentation boundary. The Metal test currently uses a synthetic frame, not a frame rendered by the game.
 
-The app has two independent imports:
-1. A decrypted `FalloutNV.exe` file.
-2. The game's `Data` folder.
+DXVK/MoltenVK is not assumed to work merely because MoltenVK exists. First connect the software-renderer framebuffer and benchmark it on-device. Only then decide whether a dedicated Metal D3D9 backend or another route is needed.
 
-The selected items are copied to the app's private `Documents/GameInput/FalloutNV.exe` and `Documents/GameInput/Data/` paths. Importing either does not require importing the other at the same time. Re-importing replaces that item. The app does not upload the inputs, and CI must never receive them. The app currently stores these files; it does not yet run the recompilation generator on the iPhone.
+## Remaining milestones
 
-## Not yet playable
+1. **Importer QA:** test both file imports, persistence, replacement, and useful validation on the physical iPhone. Track in [Issue #3](https://github.com/realLesiedd/fnv_recomp_ios/issues/3).
+2. **Local ARM64 generation:** design a user-controlled local workflow to generate the translated C source from the imported executable. The original executable, Data folder, and generated `gen/` output must never go to GitHub Actions. Track in [Issue #4](https://github.com/realLesiedd/fnv_recomp_ios/issues/4).
+3. **Runtime bootstrap:** replace desktop `main()` assumptions with an iOS lifecycle-safe start/stop path, set app-container paths, and connect actual software-renderer output to Metal. Track in [Issue #5](https://github.com/realLesiedd/fnv_recomp_ios/issues/5).
+4. **Playability:** touch/controller input, audio, suspend/resume, saves, renderer performance, and repeatable gameplay validation.
+5. **Distribution:** user's own signing setup and a signed device-installable build.
 
-This is not yet a Fallout: New Vegas game build. The generated game code is not present or linked, and the app does not start the game. The new import workflow prepares local inputs for the later, user-controlled generation and build stage. The actual game renderer has not yet been exercised with a game frame.
+See [ROADMAP.md](../ROADMAP.md) for the detailed milestone checklist and [DEVELOPMENT_LOG.md](DEVELOPMENT_LOG.md) for evidence.
 
 ## Data safety
 
-Never commit or upload the user's original executable, game data, saves, locally generated `gen/` output, or signing credentials to GitHub or hosted CI. Keep those files in the user's local device/app or local computer workflow.
+The original/decrypted executable, game Data folder, saves, generated `gen/` output, and signing credentials must remain on the user's device or personal computer. Never commit, attach to GitHub issues, or upload these files to hosted CI or artifacts.
