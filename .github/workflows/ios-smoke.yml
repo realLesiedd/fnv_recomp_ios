@@ -28,13 +28,15 @@ jobs:
       - name: Ensure private game inputs are not tracked
         shell: bash
         run: |
-          if git ls-files | grep -E '(^|/)(FalloutNV\.exe|Data/|Saves/|gen/|game/|user/)'; then
+          if git ls-files | grep -E '(^|/)(FalloutNV\.exe|Data/|Saves/|gen/|game/|user/)|(^|/)\.gen\.(staging|backup)-'; then
             echo "Private game inputs or generated code must not be committed." >&2
             exit 1
           fi
           test -f .gitignore
           grep -qx 'FalloutNV.exe' .gitignore
           grep -qx 'gen/' .gitignore
+          grep -Fqx '.gen.staging-*/' .gitignore
+          grep -Fqx '.gen.backup-*/' .gitignore
 
   ios-arm64:
     name: Compile runtime and package iOS smoke app

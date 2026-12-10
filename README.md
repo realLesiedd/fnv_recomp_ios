@@ -32,7 +32,7 @@ The import flow, including staged replacement that attempts to restore the previ
 
 The upstream game logic is generated ahead of time as C and compiled for ARM64. The iOS route is therefore native static recompilation, not a general Windows emulator. The current direction is to use the existing D3D9 CPU software renderer and pass its BGRA output through an iOS-native Metal presentation layer. DXVK/MoltenVK compatibility is not assumed.
 
-The local generator audit found that upstream requires a DRM-free GOG `FalloutNV.exe` 1.4.0.525 and matching `fnv_decomp` metadata; the Steam executable is documented as encrypted and unusable for generation. The iOS repository does not yet include a local generation workflow. See [the audit and current limitations](docs/IOS_RECOMP_RESEARCH.md#local-generator-audit-2026-12-10).
+The local generator audit found that upstream requires a DRM-free GOG `FalloutNV.exe` 1.4.0.525 and matching pinned `fnv_decomp` metadata; the Steam executable is documented as encrypted and unusable for generation. A local-only staging command is now documented in [iOS build notes](ios/BUILDING.md#local-game-code-generation). Its end-to-end run with the supported executable and its connection to the iOS app remain pending. See [the audit](docs/IOS_RECOMP_RESEARCH.md#local-generator-audit-2026-12-10).
 
 ## Protected game inputs
 

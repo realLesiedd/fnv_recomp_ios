@@ -2,6 +2,22 @@
 
 This is the chronological engineering record for the iOS port. Entries state what changed, why, how it was tested, and what remains unverified. The Git commit history is the definitive source for exact diffs.
 
+## 2026-12-10 — Add local-only game-code generation command
+
+**Change**
+- Added `tools/generate_game_local.py`, which calls the audited upstream generator and `fnv_decomp` checkouts at pinned revisions without downloading or vendoring either repository.
+- The command checks Python/dependency versions, both exact checkout revisions, the supported executable's name/size, required JSON metadata, and the 12-probe manifest. The upstream generator performs the actual executable fingerprint checks.
+- Generation writes to a staging directory and only replaces existing output after successful generation when the user passes `--replace`. Default output is the ignored repository-root `gen/`; custom output within the repository is refused. Replacement preserves the prior generated tree as an ignored backup.
+- Added ignore and CI source-safety rules for interrupted staging/backup directories. Documented the local Mac invocation, storage estimates, cancellation/recovery behavior, and remaining gap: the iOS CMake target does not yet compile or link the generated sources.
+
+**Verification**
+- Reviewed the source paths against the upstream v63 generator at [`6f718f9`](https://github.com/realLesiedd/fnv_recomp_ps5/commit/6f718f9feaa766abd4c8ee3c5ed5246b7dc9f57b) and `fnv_decomp` metadata snapshot [`091be58`](https://github.com/momusdigital/fnv_decomp/commit/091be58e3187654bc499bb8827dd26da43e92f06).
+- No proprietary game inputs or generated files were used. The command has not been run against a supported executable; generated output and iOS compilation remain unverified. No gameplay test was performed.
+
+**Remaining**
+- Run locally with the supported executable and pinned checkouts; observe the upstream fingerprint result and generation output.
+- Add generated ARM64 compilation to a local iOS build without exposing it to hosted CI.
+
 ## 2026-12-10 — Audit local game-code generator inputs
 
 **Change**

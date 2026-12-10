@@ -25,12 +25,13 @@ Last updated: 2026-12-10. This roadmap is maintained in GitHub alongside the cod
 - Tracking: [#3 — Verify separate imports on a physical iPhone](https://github.com/realLesiedd/fnv_recomp_ios/issues/3).
 
 ### 2. Local ARM64 game-code generation
-- [x] Audit upstream generator requirements: v63 snapshot, PC executable 1.4.0.525 (DRM-free GOG), `fnv_decomp` units/fingerprint metadata, Python 3.10+, `capstone==5.0.3`, and `pefile`. Steam's executable is encrypted and unsupported. [Audit](docs/IOS_RECOMP_RESEARCH.md#local-generator-audit-2026-12-10)
+- [x] Pin upstream generator and metadata snapshots; require PC executable 1.4.0.525 (DRM-free GOG), both `fnv_decomp` JSON inputs, Python 3.10+, `capstone==5.0.3`, and `pefile`. Steam's executable is encrypted and unsupported. [Audit](docs/IOS_RECOMP_RESEARCH.md#local-generator-audit-2026-12-10)
+- [x] Add a local generation command with input checks, fingerprint metadata validation, staging, and explicit replacement.
+- [ ] Run the command with the supported local executable and pinned checkouts; confirm the upstream fingerprints pass and inspect generated output locally.
 - [ ] Decide whether generation runs on the iPhone or on the user's own Mac; do not assume iPhone resources are sufficient.
-- [ ] Implement a user-controlled local-only generation workflow.
 - [ ] Compile generated C sources for iOS ARM64 without committing or uploading `gen/`.
 - [ ] Document validation, storage size, progress, cancellation, and recovery.
-- Note: upstream estimates about 370 MB of generated C and about 20 CPU-minutes to compile on its Linux development setup; no Apple Silicon/iPhone timing is available. The current iOS checkout lacks the generator and metadata.
+- Note: upstream estimates about 370 MB of generated C and about 20 CPU-minutes to compile on its Linux development setup; no Apple Silicon/iPhone timing is available. The iOS app still does not link or compile generated sources.
 - Tracking: [#4 — Local game-code generation workflow](https://github.com/realLesiedd/fnv_recomp_ios/issues/4).
 
 ### 3. Runtime bootstrap and actual rendering

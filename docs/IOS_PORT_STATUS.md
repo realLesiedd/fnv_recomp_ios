@@ -38,12 +38,12 @@ DXVK/MoltenVK is not assumed to work merely because MoltenVK exists. First conne
 
 ## Local generator audit
 
-The audited upstream v63 generator supports PC executable 1.4.0.525 from the DRM-free GOG release and consumes matching `fnv_decomp` `units.json` and `image_check.json` metadata. Upstream documents that Steam's executable is encrypted and unusable for generation, although its `Data/` folder is usable. Requirements and estimates are recorded in [the research audit](IOS_RECOMP_RESEARCH.md#local-generator-audit-2026-12-10). The iOS checkout still lacks the generator, metadata, local orchestration, and generated ARM64 objects; no game-code generation has been performed.
+The audited upstream v63 generator supports PC executable 1.4.0.525 from the DRM-free GOG release and consumes matching `fnv_decomp` `units.json` and `image_check.json` metadata. Upstream documents that Steam's executable is encrypted and unusable for generation, although its `Data/` folder is usable. A local-only staging command now checks the audited upstream and metadata revisions, required inputs, and fingerprint file before generating into ignored `gen/`; it is documented in [iOS build notes](../ios/BUILDING.md#local-game-code-generation). It has not been run with supported game inputs. The generated ARM64 sources are not yet compiled into or linked by the iOS app. See [the research audit](IOS_RECOMP_RESEARCH.md#local-generator-audit-2026-12-10).
 
 ## Remaining milestones
 
 1. **Importer QA:** test both file imports, persistence, replacement, and useful validation on the physical iPhone. Track in [Issue #3](https://github.com/realLesiedd/fnv_recomp_ios/issues/3).
-2. **Local ARM64 generation:** design a user-controlled local workflow to generate the translated C source from the imported executable. The original executable, Data folder, and generated `gen/` output must never go to GitHub Actions. Track in [Issue #4](https://github.com/realLesiedd/fnv_recomp_ios/issues/4).
+2. **Local ARM64 generation:** run the new staging command with the supported executable and pinned local checkouts, then compile generated C for iOS ARM64 through a local-only target. The original executable, Data folder, and generated `gen/` output must never go to GitHub Actions. Track in [Issue #4](https://github.com/realLesiedd/fnv_recomp_ios/issues/4).
 3. **Runtime bootstrap:** replace desktop `main()` assumptions with an iOS lifecycle-safe start/stop path, set app-container paths, and connect actual software-renderer output to Metal. Track in [Issue #5](https://github.com/realLesiedd/fnv_recomp_ios/issues/5).
 4. **Playability:** touch/controller input, audio, suspend/resume, saves, renderer performance, and repeatable gameplay validation.
 5. **Distribution:** user's own signing setup and a signed device-installable build.

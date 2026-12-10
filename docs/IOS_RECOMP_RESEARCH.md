@@ -60,14 +60,14 @@ Verified characteristics:
 
 ## Local generator audit (2026-12-10)
 
-The upstream `main` snapshot was inspected at commit [`6f718f9`](https://github.com/realLesiedd/fnv_recomp_ps5/commit/6f718f9feaa766abd4c8ee3c5ed5246b7dc9f57b) (fnv_recomp v63). Its [README](https://github.com/realLesiedd/fnv_recomp_ps5/blob/main/README.md) and [build guide](https://github.com/realLesiedd/fnv_recomp_ps5/blob/main/docs/BUILDING.md) specify:
+The upstream generator snapshot was inspected at commit [`6f718f9`](https://github.com/realLesiedd/fnv_recomp_ps5/commit/6f718f9feaa766abd4c8ee3c5ed5246b7dc9f57b) (fnv_recomp v63); the matching `fnv_decomp` snapshot is [`091be58`](https://github.com/momusdigital/fnv_decomp/commit/091be58e3187654bc499bb8827dd26da43e92f06). Its [README](https://github.com/realLesiedd/fnv_recomp_ps5/blob/main/README.md) and [build guide](https://github.com/realLesiedd/fnv_recomp_ps5/blob/main/docs/BUILDING.md) specify:
 
 - Supported input is the PC executable version 1.4.0.525, specifically the DRM-free GOG `FalloutNV.exe` (16,084,808 bytes). The upstream documents the Steam executable as encrypted and unusable for recompilation. A Steam `Data/` folder is accepted.
 - Generator inputs are `fnv_decomp/build/units.json` and `fnv_decomp/build/image_check.json`. The fingerprint check should be enabled; upstream describes 12 probes.
 - The generator is `tools/recomp.py`, with `pefile` and `capstone==5.0.3` on Python 3.10 or newer. Invocation: `python3 tools/recomp.py --exe <game>/FalloutNV.exe --units <fnv_decomp>/build/units.json --image-check <fnv_decomp>/build/image_check.json --out <local-gen-dir>`.
 - It writes `funcs_*.c`, `table.c`, and `image.c`; upstream estimates about 370 MB of generated C and roughly 90 seconds for generation on its documented development machine. Those figures are not iPhone or Apple Silicon measurements. Its Linux build guide reports about 20 CPU-minutes to compile the generated files.
 
-The iOS checkout does not currently contain `tools/recomp.py`, the `fnv_decomp` metadata, or a local orchestration command. Its root CMake expects generated sources in repository-root `gen/`, while the iOS app CMake deliberately excludes that tree. Therefore the existing importer is not yet a generator input pipeline, and the generated ARM64 code has not been compiled into the iOS app. A Steam executable transfer cannot satisfy this generator's executable requirement; this is independent of whether the Steam `Data/` folder can be used. No game files or generated output were used for this audit.
+The iOS checkout does not vendor `tools/recomp.py` or `fnv_decomp` metadata. `tools/generate_game_local.py` now invokes pinned local checkouts, validates inputs and output safety, and stages generated files in the ignored repository-root `gen/` (or a user-selected path outside the repository). The wrapper has not yet been run with the supported executable. The iOS app CMake deliberately excludes generated sources, so generated ARM64 code has not been compiled into or linked by the app. A Steam executable transfer cannot satisfy the generator's executable requirement; this is independent of whether the Steam `Data/` folder can be used. No game files or generated output were used for this audit.
 
 ## FNV iOS implementation progress
 

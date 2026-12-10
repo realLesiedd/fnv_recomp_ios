@@ -5,7 +5,8 @@ All notable project changes are recorded here. Entries distinguish code/build mi
 ## [0.2.0-dev] — 2026-12-10
 
 ### Project status
-- Audited upstream local code-generation prerequisites and recorded the Steam executable limitation, required GOG executable version and `fnv_decomp` metadata, host dependencies, and output-size estimate. No generator workflow or generated game code has been added.
+- Added a local-only generation command that checks pinned upstream/metadata revisions and supported executable size, validates required metadata and dependencies, stages output, and preserves the old output unless replacement is explicitly requested. A successful game-code generation remains unverified and generated sources are not linked into the iOS app.
+- Audited upstream local code-generation prerequisites and recorded the Steam executable limitation, required GOG executable version and `fnv_decomp` metadata, host dependencies, and output-size estimate.
 
 ### Project tracking
 - Scoped automatic iOS CI runs to source, build-script, CMake, and workflow changes; documentation-only commits remain logged without triggering redundant app rebuilds.

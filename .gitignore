@@ -6,6 +6,8 @@ Saves/
 game/
 user/
 gen/
+.gen.staging-*/
+.gen.backup-*/
 
 # Native and Xcode build output
 /build/

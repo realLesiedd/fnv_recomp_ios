@@ -43,10 +43,25 @@ This is still a bring-up/import build, not a playable game:
 - The Metal view is tested with a synthetic BGRA pattern, not an in-game frame.
 - Touch controls, controller support, game audio, suspend/resume, and game startup remain incomplete.
 
-The user's decrypted executable and Data folder are imported separately and kept in the app's private container. They are not sent to CI. The game-code generation/build stage must be designed to run locally on the user's own Mac or in an explicitly local workflow; do not upload proprietary inputs or generated game code to hosted CI.
+The user's decrypted executable and Data folder are imported separately and kept in the app's private container. They are not sent to CI. Game-code generation and any build that includes generated game code must run locally on the user's own computer; do not upload proprietary inputs or generated game code to hosted CI.
 
-## Generator inputs and executable compatibility
+## Local game-code generation
 
-The upstream [generator and build guide](https://github.com/realLesiedd/fnv_recomp_ps5/blob/main/docs/BUILDING.md) were audited on 2026-12-10. They require the exact PC executable version 1.4.0.525 from the DRM-free GOG release, plus `fnv_decomp/build/units.json` and `fnv_decomp/build/image_check.json`. The upstream specifically says the Steam `FalloutNV.exe` is encrypted and cannot be used; Steam `Data/` is accepted. The generator uses Python 3.10+, `capstone==5.0.3`, and `pefile`, and emits around 370 MB of C files. These are upstream Linux/development estimates, not iPhone measurements.
+The upstream [generator and build guide](https://github.com/realLesiedd/fnv_recomp_ps5/blob/main/docs/BUILDING.md) require the exact PC executable version 1.4.0.525 from the DRM-free GOG release, plus `fnv_decomp/build/units.json` and `fnv_decomp/build/image_check.json`. The upstream specifically says the Steam `FalloutNV.exe` is encrypted and cannot be used; Steam `Data/` is accepted. The generator uses Python 3.10+, `capstone==5.0.3`, and `pefile`, and emits around 370 MB of C files. These are upstream Linux/development estimates, not iPhone measurements.
 
-This iOS checkout currently does not include the generator or `fnv_decomp` metadata, and no local generation command exists yet. The current picker only stores the selected executable and Data folder; it does not establish compatibility or generate code. The iOS CMake target intentionally does not include `gen/`, and no generated files have been compiled into the app. Do not try to generate from the Steam executable transfer. See [the audit record](../docs/IOS_RECOMP_RESEARCH.md#local-generator-audit-2026-12-10).
+The repository does not vendor the generator or metadata. Obtain local checkouts of `realLesiedd/fnv_recomp_ps5` and `momusdigital/fnv_decomp`, then use the audited revisions and a Python virtual environment on your Mac:
+
+```sh
+python3 -m venv "$HOME/.venvs/fnv-generator"
+"$HOME/.venvs/fnv-generator/bin/python" -m pip install capstone==5.0.3 pefile
+git -C /path/to/fnv_recomp_ps5 checkout 6f718f9feaa766abd4c8ee3c5ed5246b7dc9f57b
+git -C /path/to/fnv_decomp checkout 091be58e3187654bc499bb8827dd26da43e92f06
+"$HOME/.venvs/fnv-generator/bin/python" tools/generate_game_local.py \
+  --exe "/path/to/GOG Fallout New Vegas/FalloutNV.exe" \
+  --upstream /path/to/fnv_recomp_ps5 \
+  --metadata /path/to/fnv_decomp
+```
+
+The command checks Python/dependency versions, exact local checkout revisions, executable name and size, JSON metadata shape, and the 12-fingerprint manifest. The upstream generator then verifies the executable fingerprints before writing. Its output is first staged beside the destination; failures or cancellation leave any current output in place. The default destination is repository-root `gen/`, which is gitignored. If it already exists, pass `--replace` to install a new tree after generation succeeds; the previous tree remains in an ignored `.gen.backup-*` folder until you remove it. If the process is forcibly terminated during the directory swap, inspect `.gen.backup-*` and restore it to `gen/` if needed. Do not put proprietary inputs or generated sources in a synced folder or upload them to CI.
+
+Allow about 370 MB for generated C and another 370 MB for staging; a replacement also preserves the old output until you inspect and remove it. Upstream reports about 20 CPU-minutes to compile on Linux. These are upstream estimates, not measurements for Apple Silicon. The current picker only stores the selected executable and Data folder; it does not establish compatibility or generate code. The iOS CMake target intentionally does not include `gen/`, and no generated files have been compiled into the app. Do not try to generate from the Steam executable transfer. See [the audit record](../docs/IOS_RECOMP_RESEARCH.md#local-generator-audit-2026-12-10).
