@@ -5,6 +5,17 @@
 #include <stdlib.h>
 #include <pthread.h>
 
+/* Portable CPU relax hint for short lock-free spin loops. */
+static inline void rt_cpu_relax(void) {
+#if defined(__aarch64__) || defined(__arm64__)
+  __asm__ __volatile__("yield" ::: "memory");
+#elif defined(__i386__) || defined(__x86_64__)
+  __builtin_ia32_pause();
+#else
+  __asm__ __volatile__("" ::: "memory");
+#endif
+}
+
 #define IMAGE_BASE 0x400000u
 #define THUNK_BASE 0xF0000000u   /* host functions live at fake guest addresses here */
 #define THUNK_MAX 65536
