@@ -6,6 +6,7 @@ All notable project changes are recorded here. Entries distinguish code/build mi
 
 ### Project status
 - Added a local-only generation command that checks pinned upstream/metadata revisions and supported executable size, validates required metadata and dependencies, stages output, and preserves the old output unless replacement is explicitly requested. A successful game-code generation remains unverified and generated sources are not linked into the iOS app.
+- Added an opt-in iOS ARM64 CMake object target for local generated game sources; hosted CI keeps it disabled.
 - Audited upstream local code-generation prerequisites and recorded the Steam executable limitation, required GOG executable version and `fnv_decomp` metadata, host dependencies, and output-size estimate.
 
 ### Verified

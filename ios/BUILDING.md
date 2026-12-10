@@ -64,4 +64,22 @@ git -C /path/to/fnv_decomp checkout 091be58e3187654bc499bb8827dd26da43e92f06
 
 The command checks Python/dependency versions, exact local checkout revisions and audited file hashes, executable name and size, JSON metadata shape, and the 12-fingerprint manifest. The upstream generator then verifies the executable fingerprints before writing. Its output is first staged beside the destination; failures or cancellation leave any current output in place. The default destination is repository-root `gen/`, which is gitignored. If it already exists, pass `--replace` to install a new tree after generation succeeds; the previous tree remains in an ignored `.gen.backup-*` folder until you remove it. If the process is forcibly terminated during the directory swap, inspect `.gen.backup-*` and restore it to `gen/` if needed. Do not put proprietary inputs or generated sources in a synced folder or upload them to CI.
 
-Allow about 370 MB for generated C and another 370 MB for staging; a replacement also preserves the old output until you inspect and remove it. Upstream reports about 20 CPU-minutes to compile on Linux. These are upstream estimates, not measurements for Apple Silicon. The current picker only stores the selected executable and Data folder; it does not establish compatibility or generate code. The iOS CMake target intentionally does not include `gen/`, and no generated files have been compiled into the app. Do not try to generate from the Steam executable transfer. See [the audit record](../docs/IOS_RECOMP_RESEARCH.md#local-generator-audit-2026-12-10).
+Allow about 370 MB for generated C and another 370 MB for staging; a replacement also preserves the old output until you inspect and remove it. Upstream reports about 20 CPU-minutes to compile on Linux. These are upstream estimates, not measurements for Apple Silicon. The current picker only stores the selected executable and Data folder; it does not establish compatibility or generate code. The iOS CMake target defaults to excluding `gen/`; the opt-in target below compiles generated sources locally but does not link them into the smoke app or start the runtime. Do not try to generate from the Steam executable transfer. See [the audit record](../docs/IOS_RECOMP_RESEARCH.md#local-generator-audit-2026-12-10).
+
+### Compile generated sources for iOS ARM64
+
+After running the generator successfully on a Mac and building FFmpeg as above, configure a separate local build with the opt-in enabled, then build only the generated-code object target:
+
+```sh
+cmake -S ios -B .build/ios-game-arm64 -G Ninja \
+  -DCMAKE_SYSTEM_NAME=iOS \
+  -DCMAKE_OSX_SYSROOT=iphoneos \
+  -DCMAKE_OSX_ARCHITECTURES=arm64 \
+  -DCMAKE_OSX_DEPLOYMENT_TARGET=16.0 \
+  -DCMAKE_BUILD_TYPE=Release \
+  -DFFMPEG_ROOT="$PWD/.build/ffmpeg-ios" \
+  -DFNV_COMPILE_GENERATED_GAME=ON
+cmake --build .build/ios-game-arm64 --target fnv_generated_ios --parallel 4
+```
+
+This compiles the local `funcs_*.c`, `table.c`, and `image.c` files to ARM64 objects in the local build directory. It does not yet link those objects into an IPA. Hosted CI leaves `FNV_COMPILE_GENERATED_GAME` off and never receives `gen/`.

@@ -39,7 +39,7 @@ DXVK/MoltenVK is not assumed to work merely because MoltenVK exists. First conne
 
 ## Local generator audit
 
-The audited upstream v63 generator supports PC executable 1.4.0.525 from the DRM-free GOG release and consumes matching `fnv_decomp` `units.json` and `image_check.json` metadata. Upstream documents that Steam's executable is encrypted and unusable for generation, although its `Data/` folder is usable. A local-only staging command now checks the audited upstream and metadata revisions, required inputs, and fingerprint file before generating into ignored `gen/`; it is documented in [iOS build notes](../ios/BUILDING.md#local-game-code-generation). It has not been run with supported game inputs. The generated ARM64 sources are not yet compiled into or linked by the iOS app. See [the research audit](IOS_RECOMP_RESEARCH.md#local-generator-audit-2026-12-10).
+The audited upstream v63 generator supports PC executable 1.4.0.525 from the DRM-free GOG release and consumes matching `fnv_decomp` `units.json` and `image_check.json` metadata. Upstream documents that Steam's executable is encrypted and unusable for generation, although its `Data/` folder is usable. A local-only staging command now checks the audited upstream and metadata revisions, required files, and fingerprints before generating into ignored `gen/`; an opt-in CMake target is available to compile generated ARM64 objects locally. Neither generation nor generated-source compilation has been run with supported game inputs, and the generated objects are not linked into the app. See [iOS build notes](../ios/BUILDING.md#local-game-code-generation) and [the research audit](IOS_RECOMP_RESEARCH.md#local-generator-audit-2026-12-10).
 
 ## Remaining milestones
 

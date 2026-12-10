@@ -59,6 +59,33 @@ target_link_libraries(fnv_runtime_ios PRIVATE
     ${FFMPEG_AVUTIL_LIBRARY}
 )
 
+# Generated code contains the user's game-specific translation. Keep this
+# disabled in hosted builds; a local developer can opt in after running the
+# local-only generator. This target compiles the sources for ARM64 but does not
+# yet attach them to the smoke app or start the game runtime.
+option(FNV_COMPILE_GENERATED_GAME "Compile local generated game C sources for iOS ARM64" OFF)
+set(FNV_GENERATED_DIR "${FNV_ROOT}/gen" CACHE PATH "Local generated FNV C source directory")
+if(FNV_COMPILE_GENERATED_GAME)
+    file(GLOB FNV_GENERATED_FUNCTIONS CONFIGURE_DEPENDS "${FNV_GENERATED_DIR}/funcs_*.c")
+    if(NOT FNV_GENERATED_FUNCTIONS)
+        message(FATAL_ERROR "No local generated C functions found in ${FNV_GENERATED_DIR}; run tools/generate_game_local.py first.")
+    endif()
+    foreach(_fnv_generated_file IN ITEMS "${FNV_GENERATED_DIR}/table.c" "${FNV_GENERATED_DIR}/image.c")
+        if(NOT EXISTS "${_fnv_generated_file}")
+            message(FATAL_ERROR "Missing generated game source: ${_fnv_generated_file}")
+        endif()
+    endforeach()
+    set(FNV_GENERATED_SOURCES ${FNV_GENERATED_FUNCTIONS}
+        "${FNV_GENERATED_DIR}/table.c"
+        "${FNV_GENERATED_DIR}/image.c")
+    set_source_files_properties(${FNV_GENERATED_SOURCES} PROPERTIES
+        COMPILE_OPTIONS "-O1;-g0;-w;-fno-strict-aliasing;-fwrapv;-ffp-contract=off")
+    add_library(fnv_generated_ios OBJECT ${FNV_GENERATED_SOURCES})
+    target_include_directories(fnv_generated_ios PRIVATE "${FNV_ROOT}/rt")
+    target_compile_definitions(fnv_generated_ios PRIVATE FNV_IOS=1)
+    message(STATUS "FNV: local generated sources enabled from ${FNV_GENERATED_DIR}")
+endif()
+
 # iOS implements rt/platform.h natively with UIKit and CAMetalLayer. This is
 # the same presentation boundary used by the desktop SDL backend, not a demo-only
 # view, so the runtime can link it when the game target is assembled.

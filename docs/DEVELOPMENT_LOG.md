@@ -8,7 +8,9 @@ This is the chronological engineering record for the iOS port. Entries state wha
 - Added `tools/generate_game_local.py`, which calls the audited upstream generator and `fnv_decomp` checkouts at pinned revisions without downloading or vendoring either repository.
 - The command checks Python/dependency versions, both exact checkout revisions and the audited blob hashes for the generator and metadata files, the supported executable's name/size, JSON metadata, and the 12-probe manifest. The upstream generator performs the actual executable fingerprint checks.
 - Generation writes to a staging directory and only replaces existing output after successful generation when the user passes `--replace`. Default output is the ignored repository-root `gen/`; custom output within the repository is refused. Replacement preserves the prior generated tree as an ignored backup.
-- Added ignore and CI source-safety rules for interrupted staging/backup directories. Documented the local Mac invocation, storage estimates, cancellation/recovery behavior, and remaining gap: the iOS CMake target does not yet compile or link the generated sources.
+- Added ignore and CI source-safety rules for interrupted staging/backup directories. Documented the local Mac invocation, storage estimates, cancellation/recovery behavior, and remaining integration gap.
+- Added opt-in `fnv_generated_ios` object compilation in the iOS CMake project. It validates that generated function/table/image sources exist and compiles them as ARM64 objects; it is disabled for hosted CI and does not link them into the smoke app.
+- Chose the user's own Mac as the generation/build host so the supported iOS ARM64 compiler is available and generated sources remain on the same local machine; the phone will only import files and run signed builds.
 
 **Verification**
 - Reviewed the source paths against the upstream v63 generator at [`6f718f9`](https://github.com/realLesiedd/fnv_recomp_ps5/commit/6f718f9feaa766abd4c8ee3c5ed5246b7dc9f57b) and `fnv_decomp` metadata snapshot [`091be58`](https://github.com/momusdigital/fnv_decomp/commit/091be58e3187654bc499bb8827dd26da43e92f06).
