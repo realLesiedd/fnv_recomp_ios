@@ -23,6 +23,12 @@ static float asf(u32 v) { float f; memcpy(&f, &v, 4); return f; }
 /* ---- objects --------------------------------------------------------------- */
 #include "d3d9_internal.h"
 #include <time.h>
+
+#if defined(__aarch64__)
+#define FNV_CPU_RELAX() __asm__ __volatile__("yield" ::: "memory")
+#else
+#define FNV_CPU_RELAX() __builtin_ia32_pause()
+#endif
 static void invalidate_cache(struct Obj *o);
 static DevState *D;
 static void bind_dirty(void) { if (D) dev_dirty_bind(D); }
