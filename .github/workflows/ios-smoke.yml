@@ -31,7 +31,7 @@ jobs:
 
   ios-arm64:
     name: Compile runtime and package iOS smoke app
-    runs-on: macos-15
+    runs-on: macos-14
     needs: source-safety
     timeout-minutes: 180
     steps:
