@@ -1,9 +1,36 @@
 # Fallout: New Vegas recompilation — iOS port
 
-Separate iOS port target for the existing FNV recompilation project. No game executable, game data, saves, or generated recompilation output are included.
+A dedicated iOS ARM64 port of the existing Fallout: New Vegas static recompilation project.
 
-The upstream project is a C/C++ runtime with a D3D9 front end, DXVK/Vulkan renderer, and SDL2 platform backend. iOS is not a drop-in target: fixed-address guest memory, executable-memory/JIT policy, DXVK/MoltenVK compatibility, dependencies, touch input, and app packaging must all be validated.
+**Current build:** an unsigned iOS ARM64 bring-up app with native Metal presentation testing and separate local import actions for the user's decrypted `FalloutNV.exe` and game `Data` folder. It is not yet a playable game.
 
-See `docs/IOS_PORT_STATUS.md` for the verified architecture and build gates. A placeholder app or dependency-only build is not a playable FNV build.
+## Project tracking
 
-Keep the user's legally owned game files and locally generated `gen/` output on their own machine. Never commit or upload them to this repository or CI artifacts.
+GitHub is the source of truth for all implementation work and project status.
+
+- [Roadmap](ROADMAP.md) — milestones, statuses, priorities, and linked tasks.
+- [Changelog](CHANGELOG.md) — user-visible features and fixes by version.
+- [Development log](docs/DEVELOPMENT_LOG.md) — dated technical work, build failures/fixes, and verification evidence.
+- [iOS port status](docs/IOS_PORT_STATUS.md) — verified capabilities and remaining gates.
+- [Architecture decisions](docs/ARCHITECTURE_DECISIONS.md) — recorded technical choices and rationale.
+- [Development rules](CONTRIBUTING.md) — how changes and test results are recorded.
+- [Open GitHub issues](https://github.com/realLesiedd/fnv_recomp_ios/issues).
+- [Active implementation PR](https://github.com/realLesiedd/fnv_recomp_ios/pull/2).
+
+## Latest build
+
+The game-import build completed successfully in [GitHub Actions run #48562332071](https://github.com/realLesiedd/fnv_recomp_ios/actions/runs/48562332071). It includes:
+- Native UIKit/`CAMetalLayer` BGRA presentation test.
+- Production FNV guest-memory allocator smoke test.
+- Separate Files pickers for decrypted `FalloutNV.exe` and the game's `Data` folder.
+- Local storage at `Documents/GameInput/`.
+
+The import flow is compiled into the IPA, but still needs physical-iPhone verification with the user's files.
+
+## Technical direction
+
+The upstream game logic is generated ahead of time as C and compiled for ARM64. The iOS route is therefore native static recompilation, not a general Windows emulator. The current direction is to use the existing D3D9 CPU software renderer and pass its BGRA output through an iOS-native Metal presentation layer. DXVK/MoltenVK compatibility is not assumed.
+
+## Protected game inputs
+
+The user's legally owned executable, Data folder, saves, generated `gen/` output, and signing credentials must remain local. Never commit or upload them to this repository, GitHub Issues, hosted CI, or build artifacts. See [CONTRIBUTING.md](CONTRIBUTING.md).
