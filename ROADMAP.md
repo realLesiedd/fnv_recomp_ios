@@ -4,7 +4,7 @@ Last updated: 2026-12-10. This roadmap is maintained in GitHub alongside the cod
 
 ## Current milestone — Import-ready iOS bring-up app
 
-<badge>Build produced</badge> The latest unsigned iOS ARM64 IPA built successfully in [Actions run #48562332071](https://github.com/realLesiedd/fnv_recomp_ios/actions/runs/48562332071).
+**Build produced.** The latest unsigned iOS ARM64 IPA built successfully in [Actions run #48562332071](https://github.com/realLesiedd/fnv_recomp_ios/actions/runs/48562332071).
 
 | Work item | Status | Evidence / tracking |
 |---|---|---|
