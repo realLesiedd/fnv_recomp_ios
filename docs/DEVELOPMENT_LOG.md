@@ -1,0 +1,62 @@
+# Development log
+
+This is the chronological engineering record for the iOS port. Entries state what changed, why, how it was tested, and what remains unverified. The Git commit history is the definitive source for exact diffs.
+
+## 2026-12-10 — Separate local game-file import
+
+**Change**
+- Added independent iOS Files pickers for a decrypted `FalloutNV.exe` file and the game's `Data` folder.
+- Both selections are copied into the app-private `Documents/GameInput/` directory.
+- Added import status display and validation for the expected executable filename, regular-file selection, and non-empty Data folder.
+- Re-importing an item replaces the existing imported item.
+
+**Build/fix loop**
+- First CI compile found that the chosen `UTType.item` and `UTType.folder` properties were unavailable in the selected SDK. Replaced them with identifier-based Uniform Type Identifiers.
+- The next link exposed the missing `UniformTypeIdentifiers` framework. Added it to the app link dependencies.
+- Latest app build then compiled and packaged successfully.
+
+**Verification**
+- Successful build: [GitHub Actions #48562332071](https://github.com/realLesiedd/fnv_recomp_ios/actions/runs/48562332071).
+- Artifact: `FNV-iOS-Smoke-IPA`, uploaded at 2026-12-10 14:00 UTC.
+- The IPA artifact was downloaded and archive-checked; app executable is ARM64.
+- The new importer UI is compiled into the IPA.
+- **Still pending:** user must test selecting their own decrypted EXE and Data folder on a physical iPhone. This log does not claim that the new import workflow has been device-tested.
+
+**GitHub tracking**
+- [Issue #3 — Verify separate imports on a physical iPhone](https://github.com/realLesiedd/fnv_recomp_ios/issues/3).
+- [PR #2 — iOS ARM64 Metal platform and separate local game-file import](https://github.com/realLesiedd/fnv_recomp_ios/pull/2).
+
+## 2026-12-10 — Native Metal presentation
+
+**Change**
+- Added `ios/platform_ios.m` implementing the runtime platform interface with UIKit and `CAMetalLayer`.
+- Added BGRA upload into a Metal texture and drawable presentation.
+- Added a synthetic colour-bar/checkerboard frame test to the bring-up app.
+- Kept this as a test of the platform presentation boundary; it is not evidence of a game-rendered frame.
+
+**Verification**
+- Build: [GitHub Actions #48521673127](https://github.com/realLesiedd/fnv_recomp_ios/actions/runs/48521673127).
+- The user installed and ran this Metal-enabled build on their physical iPhone and supplied a screenshot showing the expected test pattern.
+- The screenshot also showed the guest-memory and pthread tests passing.
+
+**Remaining**
+- Route an actual FNV D3D9 software-renderer frame into `plat_present()`.
+- Implement input, audio, and app lifecycle integration.
+
+## 2026-12-10 — Initial physical-device runtime smoke test
+
+**Change**
+- Added a UIKit bring-up app and linked the production `rt/mem.c` guest-memory allocator.
+- Added checks for the guest address window, commit/query/release operations, pthread creation/join, and app Documents read/write.
+
+**Verification**
+- First iOS ARM64 smoke build: [GitHub Actions #48457378429](https://github.com/realLesiedd/fnv_recomp_ios/actions/runs/48457378429).
+- The user supplied a screenshot from an iPhone running iOS 27.0.1 showing 4/4 checks passing.
+- The production allocator successfully reserved and operated on the 4 GiB guest memory window in that test.
+
+**Remaining**
+- This validates the tested memory operations and basic app services only. It does not prove that the full game runtime, renderer, or generated game code works.
+
+## Standing privacy/build constraint
+
+The user's original/decrypted game executable, game Data folder, generated `gen/` source output, saves, and signing credentials must never be committed to GitHub or uploaded as GitHub Actions artifacts. Hosted CI builds source-only smoke apps. Any game-code generation and final game build must run in a user-controlled local workflow.
