@@ -10,6 +10,10 @@ Last updated: 2026-12-10
 - The upstream CMake configuration discovers FFmpeg through desktop pkg-config and links desktop DXVK shared libraries.
 - The generated `gen/` directory is intentionally absent and is generated locally from the user's own supported FalloutNV.exe.
 
+## Research
+
+See [iOS recompilation research](IOS_RECOMP_RESEARCH.md) for prior art and the recommended implementation sequence.
+
 ## Required iOS work
 
 1. Implement and validate an iOS platform layer: UIKit lifecycle, SDL2 integration, touch controls, controller support, audio route changes, and suspend/resume.
