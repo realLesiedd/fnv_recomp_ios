@@ -1,3 +1,9 @@
+#ifdef FNV_IOS
+/* Signal-based host-PC sampling relies on x86 ucontext register layouts.
+ * Keep the runtime's profiling hooks link-compatible but disabled on iOS. */
+void prof_slow_frame(double frame_ms) { (void)frame_ms; }
+void rt_prof_start(void) {}
+#else
 /* Sampling profiler: iOS disables signal-based PC sampling; iOS smoke/runtime builds retain frame timing. */
 #ifdef FNV_IOS
 void prof_slow_frame(double frame_ms) { (void)frame_ms; }
@@ -230,5 +236,7 @@ void rt_prof_start(void) {
   pthread_attr_destroy(&at);
   rt_log("profiler: sampling the main thread about 200 times a second; a summary every 5 seconds (iProfiler=0 turns it off)");
 }
+
+#endif /* FNV_IOS */
 
 #endif /* FNV_IOS */
