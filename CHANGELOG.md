@@ -5,6 +5,7 @@ All notable project changes are recorded here. Entries distinguish code/build mi
 ## [0.2.0-dev] — 2026-12-10
 
 ### Project tracking
+- Scoped automatic iOS CI runs to source, build-script, CMake, and workflow changes; documentation-only commits remain logged without triggering redundant app rebuilds.
 - Added the canonical roadmap, changelog, dated engineering log, architecture decision record, and contribution rules.
 - Added pull-request and task issue templates so future changes include acceptance criteria, verification evidence, and data-safety checks.
 - Opened GitHub issues #3, #4, and #5 for physical import QA, local ARM64 game-code generation, and runtime/lifecycle integration.
