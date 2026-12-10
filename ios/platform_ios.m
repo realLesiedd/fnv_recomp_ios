@@ -13,7 +13,7 @@ void fnv_ios_platform_attach(FNVMetalView *view) {
 }
 
 int plat_init(void) {
-    return g_metal_view != nil && MTLCreateSystemDefaultDevice() != nil;
+    return g_metal_view != nil && ((CAMetalLayer *)g_metal_view.layer).device != nil;
 }
 
 void *plat_window(void) {
