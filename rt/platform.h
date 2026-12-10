@@ -1,6 +1,6 @@
-/* Platform layer: display, input and audio.  One SDL2 backend serves the
- * Linux build and the PS5 build (ps5-payload-dev's SDL2 port: sceVideoOut,
- * DualSense via scePad, AudioOut); platform_null.c is used when SDL is absent. */
+/* Platform layer: display, input and audio. Desktop builds use SDL2, iOS
+ * supplies a UIKit/Metal implementation, and platform_null.c is for headless
+ * builds. The window handle is backend-specific and may be a native view. */
 #pragma once
 #include <stdint.h>
 
