@@ -5,6 +5,10 @@ on:
     branches: [ios/port-foundation]
   workflow_dispatch:
 
+concurrency:
+  group: fnv-ios-smoke-build-${{ github.ref }}
+  cancel-in-progress: true
+
 permissions:
   contents: read
 
