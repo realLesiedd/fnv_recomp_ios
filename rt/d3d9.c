@@ -990,7 +990,7 @@ static void *rq_thread(void *arg) {
   for (unsigned idle = 0;;) {
     u64 t = g_rq_tail;
     if (t == __atomic_load_n(&g_rq_head, __ATOMIC_ACQUIRE)) {
-      if (++idle < 20000) { __builtin_ia32_pause(); continue; }
+      if (++idle < 20000) { rt_cpu_relax(); continue; }
       struct timespec ts = {0, 100000}; nanosleep(&ts, NULL);
       continue;
     }
@@ -1008,7 +1008,7 @@ void d3d_rq_flush(Ctx *c) {
   if (g_rq_on <= 0 || c != g_rq_owner) return;
   if (g_rq_tail == g_rq_head) return;
   g_rq_flushes++;
-  while (__atomic_load_n(&g_rq_tail, __ATOMIC_ACQUIRE) != g_rq_head) __builtin_ia32_pause();
+  while (__atomic_load_n(&g_rq_tail, __ATOMIC_ACQUIRE) != g_rq_head) rt_cpu_relax();
 }
 static void rq_start(void) {
   const char *e = getenv("FNV_RENDER_THREAD");
@@ -1032,7 +1032,7 @@ static void rq_push(Ctx *c, HostFn fn, int nargs, int kind) {
   if (!g_rq_owner) g_rq_owner = c;
   if (c != g_rq_owner) { fn(c); return; } /* another thread: as before */
   u64 h = g_rq_head;
-  while (h - __atomic_load_n(&g_rq_tail, __ATOMIC_ACQUIRE) >= RQ_N - 1) __builtin_ia32_pause();
+  while (h - __atomic_load_n(&g_rq_tail, __ATOMIC_ACQUIRE) >= RQ_N - 1) rt_cpu_relax();
   RqEntry *e = &g_rq[h & (RQ_N - 1)];
   e->fn = fn; e->nargs = nargs;
   for (int k = 0; k < nargs; k++) e->args[k] = ARG(k);
