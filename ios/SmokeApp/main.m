@@ -229,10 +229,11 @@ static NSString *RunDocumentsTest(void) {
         NSString *destinationPath = kind == 1
             ? [rootPath stringByAppendingPathComponent:@"FalloutNV.exe"]
             : [rootPath stringByAppendingPathComponent:@"Data"];
-        if (!copyError && kind == 1 && ![[readURL.lastPathComponent lowercaseString] isEqualToString:@"falloutnv.exe"])
-            copyError = [NSError errorWithDomain:@"FNVImport" code:1 userInfo:@{NSLocalizedDescriptionKey:@"Choose the decrypted file named FalloutNV.exe."}];
         BOOL isDirectory = NO;
-        if (!copyError && kind == 2 && (![fm fileExistsAtPath:readURL.path isDirectory:&isDirectory] || !isDirectory))
+        BOOL sourceExists = [fm fileExistsAtPath:readURL.path isDirectory:&isDirectory];
+        if (!copyError && kind == 1 && (!sourceExists || isDirectory || ![[readURL.lastPathComponent lowercaseString] isEqualToString:@"falloutnv.exe"]))
+            copyError = [NSError errorWithDomain:@"FNVImport" code:1 userInfo:@{NSLocalizedDescriptionKey:@"Choose the decrypted FalloutNV.exe file (not a folder)."}];
+        if (!copyError && kind == 2 && (!sourceExists || !isDirectory))
             copyError = [NSError errorWithDomain:@"FNVImport" code:2 userInfo:@{NSLocalizedDescriptionKey:@"Choose the game's Data folder."}];
         if (!copyError && kind == 2) {
             NSArray *contents = [fm contentsOfDirectoryAtURL:readURL includingPropertiesForKeys:nil options:NSDirectoryEnumerationSkipsHiddenFiles error:&copyError];
