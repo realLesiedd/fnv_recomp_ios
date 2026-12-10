@@ -7,7 +7,7 @@
     <key>CFBundleDisplayName</key>
     <string>FNV Recomp Test</string>
     <key>CFBundleExecutable</key>
-    <string>${EXECUTABLE_NAME}</string>
+    <string>FNVRecompSmoke</string>
     <key>CFBundleIdentifier</key>
     <string>com.reallesiedd.fnvrecomp.iossmoke</string>
     <key>CFBundleInfoDictionaryVersion</key>
