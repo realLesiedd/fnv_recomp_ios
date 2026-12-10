@@ -4,6 +4,9 @@ All notable project changes are recorded here. Entries distinguish code/build mi
 
 ## [0.2.0-dev] — 2026-12-10
 
+### Project status
+- Audited upstream local code-generation prerequisites and recorded the Steam executable limitation, required GOG executable version and `fnv_decomp` metadata, host dependencies, and output-size estimate. No generator workflow or generated game code has been added.
+
 ### Project tracking
 - Scoped automatic iOS CI runs to source, build-script, CMake, and workflow changes; documentation-only commits remain logged without triggering redundant app rebuilds.
 - Added the canonical roadmap, changelog, dated engineering log, architecture decision record, and contribution rules.

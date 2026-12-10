@@ -44,3 +44,9 @@ This is still a bring-up/import build, not a playable game:
 - Touch controls, controller support, game audio, suspend/resume, and game startup remain incomplete.
 
 The user's decrypted executable and Data folder are imported separately and kept in the app's private container. They are not sent to CI. The game-code generation/build stage must be designed to run locally on the user's own Mac or in an explicitly local workflow; do not upload proprietary inputs or generated game code to hosted CI.
+
+## Generator inputs and executable compatibility
+
+The upstream [generator and build guide](https://github.com/realLesiedd/fnv_recomp_ps5/blob/main/docs/BUILDING.md) were audited on 2026-12-10. They require the exact PC executable version 1.4.0.525 from the DRM-free GOG release, plus `fnv_decomp/build/units.json` and `fnv_decomp/build/image_check.json`. The upstream specifically says the Steam `FalloutNV.exe` is encrypted and cannot be used; Steam `Data/` is accepted. The generator uses Python 3.10+, `capstone==5.0.3`, and `pefile`, and emits around 370 MB of C files. These are upstream Linux/development estimates, not iPhone measurements.
+
+This iOS checkout currently does not include the generator or `fnv_decomp` metadata, and no local generation command exists yet. The current picker only stores the selected executable and Data folder; it does not establish compatibility or generate code. The iOS CMake target intentionally does not include `gen/`, and no generated files have been compiled into the app. Do not try to generate from the Steam executable transfer. See [the audit record](../docs/IOS_RECOMP_RESEARCH.md#local-generator-audit-2026-12-10).

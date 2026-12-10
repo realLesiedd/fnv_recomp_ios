@@ -2,6 +2,23 @@
 
 This is the chronological engineering record for the iOS port. Entries state what changed, why, how it was tested, and what remains unverified. The Git commit history is the definitive source for exact diffs.
 
+## 2026-12-10 — Audit local game-code generator inputs
+
+**Change**
+- Inspected the upstream `fnv_recomp_ps5` v63 source snapshot and documented the exact generator prerequisites: PC executable 1.4.0.525 from DRM-free GOG, `fnv_decomp/build/units.json`, `fnv_decomp/build/image_check.json`, Python 3.10+, `capstone==5.0.3`, and `pefile`.
+- Recorded the upstream restriction that Steam's `FalloutNV.exe` is encrypted and cannot be used to generate code, while a Steam `Data/` folder is accepted.
+- Recorded upstream estimates of about 370 MB generated C and 20 CPU-minutes to compile on the documented Linux setup. These figures are not measurements for iPhone or Apple Silicon.
+- Clarified that this checkout currently lacks the generator and metadata; the app importer does not validate compatibility or generate code, and the iOS target does not link generated code.
+
+**Verification**
+- Read the upstream [README](https://github.com/realLesiedd/fnv_recomp_ps5/blob/main/README.md), [build guide](https://github.com/realLesiedd/fnv_recomp_ps5/blob/main/docs/BUILDING.md), and `tools/recomp.py` at snapshot commit [`6f718f9`](https://github.com/realLesiedd/fnv_recomp_ps5/commit/6f718f9feaa766abd4c8ee3c5ed5246b7dc9f57b).
+- This was a documentation/source audit only; no game file or generated output was used as an audit input. No generated game code was run, built, committed, or uploaded. No build or gameplay test was performed.
+
+**Remaining**
+- Choose a supported host workflow and obtain the supported executable and exact upstream metadata locally.
+- Add safe local generation and validation, then compile generated C into the local iOS app without exposing it to CI.
+- The Steam executable transfer cannot serve as generator input; it remains potentially useful for its `Data/` folder only.
+
 ## 2026-12-10 — Preserve existing imports during replacement
 
 **Change**

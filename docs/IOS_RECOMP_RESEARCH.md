@@ -58,6 +58,17 @@ Verified characteristics:
 - The runtime includes Linux/PS5-oriented signal sampling and x86-specific pause instructions. The iOS build uses architecture-specific spin hints and disables diagnostic-only x86 register sampling.
 - Bink playback depends on FFmpeg's Bink video/audio decoders, which are built as static iOS ARM64 libraries.
 
+## Local generator audit (2026-12-10)
+
+The upstream `main` snapshot was inspected at commit [`6f718f9`](https://github.com/realLesiedd/fnv_recomp_ps5/commit/6f718f9feaa766abd4c8ee3c5ed5246b7dc9f57b) (fnv_recomp v63). Its [README](https://github.com/realLesiedd/fnv_recomp_ps5/blob/main/README.md) and [build guide](https://github.com/realLesiedd/fnv_recomp_ps5/blob/main/docs/BUILDING.md) specify:
+
+- Supported input is the PC executable version 1.4.0.525, specifically the DRM-free GOG `FalloutNV.exe` (16,084,808 bytes). The upstream documents the Steam executable as encrypted and unusable for recompilation. A Steam `Data/` folder is accepted.
+- Generator inputs are `fnv_decomp/build/units.json` and `fnv_decomp/build/image_check.json`. The fingerprint check should be enabled; upstream describes 12 probes.
+- The generator is `tools/recomp.py`, with `pefile` and `capstone==5.0.3` on Python 3.10 or newer. Invocation: `python3 tools/recomp.py --exe <game>/FalloutNV.exe --units <fnv_decomp>/build/units.json --image-check <fnv_decomp>/build/image_check.json --out <local-gen-dir>`.
+- It writes `funcs_*.c`, `table.c`, and `image.c`; upstream estimates about 370 MB of generated C and roughly 90 seconds for generation on its documented development machine. Those figures are not iPhone or Apple Silicon measurements. Its Linux build guide reports about 20 CPU-minutes to compile the generated files.
+
+The iOS checkout does not currently contain `tools/recomp.py`, the `fnv_decomp` metadata, or a local orchestration command. Its root CMake expects generated sources in repository-root `gen/`, while the iOS app CMake deliberately excludes that tree. Therefore the existing importer is not yet a generator input pipeline, and the generated ARM64 code has not been compiled into the iOS app. A Steam executable transfer cannot satisfy this generator's executable requirement; this is independent of whether the Steam `Data/` folder can be used. No game files or generated output were used for this audit.
+
 ## FNV iOS implementation progress
 
 The new native platform library in ios/platform_ios.m implements the rt/platform.h display contract using UIKit and CAMetalLayer. Its plat_present() receives the same BGRA frame format produced by the existing D3D9 software-renderer present path, uploads that frame to a Metal texture, and presents it through the layer.

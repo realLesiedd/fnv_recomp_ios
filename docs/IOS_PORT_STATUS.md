@@ -36,6 +36,10 @@ The runtime's 4 GiB guest-memory window is implemented in `rt/mem.c`. The D3D9 f
 
 DXVK/MoltenVK is not assumed to work merely because MoltenVK exists. First connect the software-renderer framebuffer and benchmark it on-device. Only then decide whether a dedicated Metal D3D9 backend or another route is needed.
 
+## Local generator audit
+
+The audited upstream v63 generator supports PC executable 1.4.0.525 from the DRM-free GOG release and consumes matching `fnv_decomp` `units.json` and `image_check.json` metadata. Upstream documents that Steam's executable is encrypted and unusable for generation, although its `Data/` folder is usable. Requirements and estimates are recorded in [the research audit](IOS_RECOMP_RESEARCH.md#local-generator-audit-2026-12-10). The iOS checkout still lacks the generator, metadata, local orchestration, and generated ARM64 objects; no game-code generation has been performed.
+
 ## Remaining milestones
 
 1. **Importer QA:** test both file imports, persistence, replacement, and useful validation on the physical iPhone. Track in [Issue #3](https://github.com/realLesiedd/fnv_recomp_ios/issues/3).
