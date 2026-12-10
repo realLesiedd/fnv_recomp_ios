@@ -226,6 +226,23 @@ API(k_InterlockedCompareExchange) {
    main thread in the system clock call behind the first two: it costs over a microsecond there. So after the first
    second the time comes from the processor's cycle counter, scaled by a rate measured against the system clock over
    that second. The value never goes backwards, on any thread. [fnv_recomp] iFastClock=0 keeps the system clock. */
+#ifdef FNV_IOS
+/* iOS ARM64 has no x86 TSC. Use the monotonic system clock and keep the
+ * non-decreasing guarantee required by QueryPerformanceCounter. */
+static u64 sys_ns(void) {
+  struct timespec t;
+  clock_gettime(CLOCK_MONOTONIC, &t);
+  return (u64)t.tv_sec * 1000000000ull + t.tv_nsec;
+}
+static u64 g_clk_last;
+static u64 clk_forward(u64 ns) {
+  u64 prev = __atomic_load_n(&g_clk_last, __ATOMIC_RELAXED);
+  while (ns > prev && !__atomic_compare_exchange_n(&g_clk_last, &prev, ns, 1,
+                                                    __ATOMIC_RELAXED, __ATOMIC_RELAXED)) {}
+  return ns > prev ? ns : prev;
+}
+u64 rt_now_ns(void) { return clk_forward(sys_ns()); }
+#else
 #include <x86intrin.h>
 static u64 sys_ns(void) { struct timespec t; clock_gettime(CLOCK_MONOTONIC, &t); return (u64)t.tv_sec * 1000000000ull + t.tv_nsec; }
 static int g_clk = -1;          /* -1 not started, 0 measuring the rate, 1 cycle counter in use, 2 system clock only */
@@ -275,6 +292,7 @@ u64 rt_now_ns(void) {
   if (g_clk == 2) return clk_forward(sys_ns());
   return clk_slow();
 }
+#endif
 static u64 now_ns(void) { return rt_now_ns(); }
 API(k_GetTickCount) { RETURN_STD(0, (u32)(now_ns() / 1000000)); }
 API(k_QueryPerformanceCounter) { M64(ARG(0)) = now_ns() / 100; RETURN_STD(1, 1); }
