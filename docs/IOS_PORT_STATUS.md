@@ -14,8 +14,8 @@ Last updated: 2026-12-10
 - [x] Latest importer build packaged and uploaded successfully: [GitHub Actions #48562332071](https://github.com/realLesiedd/fnv_recomp_ios/actions/runs/48562332071).
 - [x] Staged replacement implementation compiled and packaged in [GitHub Actions #48647884390](https://github.com/realLesiedd/fnv_recomp_ios/actions/runs/48647884390).
 - [x] Latest source-only iOS ARM64 smoke IPA built and uploaded in [GitHub Actions #48665816304](https://github.com/realLesiedd/fnv_recomp_ios/actions/runs/48665816304); it does not include generated game code.
-- [ ] Verify the new importer flow on a physical iPhone using the user's own files.
-- [ ] Verify imported files persist after force-quit/relaunch and can be replaced independently.
+- [x] User confirmed on a physical iPhone that the executable (15.3 MB) and `Data` folder (two top-level items) import successfully and remain present after force-quit/relaunch; the screenshot showed 5/5 platform checks passing.
+- [ ] Verify independent replacement of the executable and Data imports.
 
 ## Build and app behavior
 
@@ -27,7 +27,7 @@ Each is copied into the app's private container:
 - `Documents/GameInput/FalloutNV.exe`
 - `Documents/GameInput/Data/`
 
-The staged replacement update passed hosted iOS ARM64 compilation and IPA packaging in [Actions run #48647884390](https://github.com/realLesiedd/fnv_recomp_ios/actions/runs/48647884390). A follow-up source change rejects executable files whose size differs from the supported GOG release size and displays the encrypted Steam executable limitation; its iOS build is pending. The import flow, including replacement, has not yet been confirmed on a physical iPhone with actual imported game files. The importer stores inputs only; it does not yet run the generator or game.
+The staged replacement update passed hosted iOS ARM64 compilation and IPA packaging in [Actions run #48647884390](https://github.com/realLesiedd/fnv_recomp_ios/actions/runs/48647884390). The user has confirmed successful executable and Data imports on a physical iPhone, including persistence after force-quit/relaunch. Independent replacement behavior remains to be tested. The latest executable size-validation source update's IPA build is pending. The importer stores inputs only; it does not yet run the generator or game.
 
 ## Architecture
 

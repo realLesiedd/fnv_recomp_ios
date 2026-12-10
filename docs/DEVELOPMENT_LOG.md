@@ -2,6 +2,19 @@
 
 This is the chronological engineering record for the iOS port. Entries state what changed, why, how it was tested, and what remains unverified. The Git commit history is the definitive source for exact diffs.
 
+## 2026-12-10 — Confirm separate game-file imports and persistence on physical iPhone
+
+**Verification**
+- The user supplied a screenshot from the physical iPhone showing `FalloutNV.exe` imported locally (15.3 MB) and the game `Data` folder imported locally (two top-level items).
+- The app displayed 5/5 platform checks passing, including the synthetic Metal bring-up surface. The user then confirmed both imports remained present after force-quitting and reopening the app.
+- This verifies the import UI and persistence only; it is not evidence of generated-code startup, a game-rendered frame, or gameplay.
+- Independent replacement behavior remains untested under [Issue #3](https://github.com/realLesiedd/fnv_recomp_ios/issues/3).
+- No game files were accessed by the development environment or uploaded to GitHub/CI as part of recording this device result.
+
+**Remaining**
+- Test independent replacement of the executable and Data folder.
+- Continue local generation/runtime work; do not describe the build as playable until actual gameplay is tested.
+
 ## 2026-12-10 — Add local-only game-code generation command
 
 **Change**

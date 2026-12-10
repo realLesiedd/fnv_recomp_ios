@@ -26,7 +26,9 @@ The latest source-only smoke IPA was built and uploaded in [GitHub Actions run #
 - Separate Files pickers for decrypted `FalloutNV.exe` and the game's `Data` folder.
 - Local storage at `Documents/GameInput/`.
 
-The import flow, including staged replacement that attempts to restore the previous import if installation fails, compiled and packaged in [Actions run #48647884390](https://github.com/realLesiedd/fnv_recomp_ios/actions/runs/48647884390). Physical-iPhone verification with the user's files is still pending.
+The import flow, including staged replacement that attempts to restore the previous import if installation fails, compiled and packaged in [Actions run #48647884390](https://github.com/realLesiedd/fnv_recomp_ios/actions/runs/48647884390). Physical-device import and relaunch persistence are now confirmed; independent replacement behavior still needs testing.
+
+The user has now confirmed on a physical iPhone that their executable and `Data` folder import successfully and remain present after force-quitting and reopening the app. The app displayed the executable as 15.3 MB, two top-level Data items, and 5/5 platform checks passing. Independent replacement behavior remains unverified; see the [development log](docs/DEVELOPMENT_LOG.md).
 
 ## Technical direction
 

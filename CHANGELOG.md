@@ -12,6 +12,7 @@ All notable project changes are recorded here. Entries distinguish code/build mi
 
 ### Verified
 - Source-safety checks, iOS ARM64 compilation, unsigned smoke IPA packaging, and artifact upload passed in [GitHub Actions run #48665816304](https://github.com/realLesiedd/fnv_recomp_ios/actions/runs/48665816304). Artifact: `FNV-iOS-Smoke-IPA`. This is the bring-up/import app and contains no generated game code.
+- User confirmed the executable and `Data` folder import successfully on a physical iPhone and remain present after force-quit/relaunch. The screenshot showed 15.3 MB for the executable, two top-level Data items, and 5/5 platform checks passing. Independent replacement remains unverified.
 
 ### Project tracking
 - Scoped automatic iOS CI runs to source, build-script, CMake, and workflow changes; documentation-only commits remain logged without triggering redundant app rebuilds.
