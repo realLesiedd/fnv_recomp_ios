@@ -7,6 +7,7 @@
 #import <unistd.h>
 #import <stdint.h>
 #import <errno.h>
+#import <string.h>
 
 @interface SmokeViewController : UIViewController
 @end
