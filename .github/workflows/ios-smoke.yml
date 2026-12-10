@@ -8,10 +8,6 @@ on:
 permissions:
   contents: read
 
-concurrency:
-  group: fnv-ios-smoke-${{ github.ref }}
-  cancel-in-progress: true
-
 jobs:
   source-safety:
     name: Source and game-data safety
