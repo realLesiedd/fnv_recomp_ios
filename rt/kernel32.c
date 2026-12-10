@@ -17,6 +17,28 @@
 #define API(n) static void n(Ctx *c)
 #define K "KERNEL32.dll"
 
+#ifdef FNV_IOS
+/* pthread_mutex_timedlock is not exposed by the iOS SDK. Poll with a short
+ * sleep so the Windows critical-section timeout/reporting path still works. */
+static int fnv_mutex_timedlock(pthread_mutex_t *m, const struct timespec *deadline) {
+  const struct timespec pause = {0, 1000000};
+  for (;;) {
+    int r = pthread_mutex_trylock(m);
+    if (r == 0) return 0;
+    if (r != EBUSY) return r;
+    struct timespec now;
+    clock_gettime(CLOCK_REALTIME, &now);
+    if (now.tv_sec > deadline->tv_sec ||
+        (now.tv_sec == deadline->tv_sec && now.tv_nsec >= deadline->tv_nsec))
+      return ETIMEDOUT;
+    nanosleep(&pause, NULL);
+  }
+}
+#else
+#define fnv_mutex_timedlock pthread_mutex_timedlock
+#endif
+
+
 static char g_cmdline[2048];
 static u32 g_cmdline_a, g_cmdline_w;
 void api_set_cmdline(const char *s) { snprintf(g_cmdline, sizeof g_cmdline, "%s", s); }
@@ -132,7 +154,7 @@ API(k_EnterCriticalSection) {
   }
   if (pthread_mutex_trylock(&h->m)) { /* a wait over 5 s is reported (rt_cs_wait_report: holder, stacks), then it keeps waiting */
     struct timespec ts; clock_gettime(CLOCK_REALTIME, &ts); ts.tv_sec += 5;
-    if (pthread_mutex_timedlock(&h->m, &ts)) {
+    if (fnv_mutex_timedlock(&h->m, &ts)) {
       rt_cs_wait_report(c, cs);
       pthread_mutex_lock(&h->m);
     }
