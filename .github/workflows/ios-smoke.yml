@@ -3,6 +3,13 @@ name: iOS arm64 runtime smoke
 on:
   push:
     branches: [ios/port-foundation]
+    paths:
+      - "ios/**"
+      - "rt/**"
+      - "tools/**"
+      - ".github/workflows/ios-smoke.yml"
+      - "CMakeLists.txt"
+      - ".gitignore"
   workflow_dispatch:
 
 concurrency:
