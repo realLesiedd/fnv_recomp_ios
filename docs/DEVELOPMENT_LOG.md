@@ -6,12 +6,13 @@ This is the chronological engineering record for the iOS port. Entries state wha
 
 **Change**
 - Added `tools/generate_game_local.py`, which calls the audited upstream generator and `fnv_decomp` checkouts at pinned revisions without downloading or vendoring either repository.
-- The command checks Python/dependency versions, both exact checkout revisions, the supported executable's name/size, required JSON metadata, and the 12-probe manifest. The upstream generator performs the actual executable fingerprint checks.
+- The command checks Python/dependency versions, both exact checkout revisions and the audited blob hashes for the generator and metadata files, the supported executable's name/size, JSON metadata, and the 12-probe manifest. The upstream generator performs the actual executable fingerprint checks.
 - Generation writes to a staging directory and only replaces existing output after successful generation when the user passes `--replace`. Default output is the ignored repository-root `gen/`; custom output within the repository is refused. Replacement preserves the prior generated tree as an ignored backup.
 - Added ignore and CI source-safety rules for interrupted staging/backup directories. Documented the local Mac invocation, storage estimates, cancellation/recovery behavior, and remaining gap: the iOS CMake target does not yet compile or link the generated sources.
 
 **Verification**
 - Reviewed the source paths against the upstream v63 generator at [`6f718f9`](https://github.com/realLesiedd/fnv_recomp_ps5/commit/6f718f9feaa766abd4c8ee3c5ed5246b7dc9f57b) and `fnv_decomp` metadata snapshot [`091be58`](https://github.com/momusdigital/fnv_decomp/commit/091be58e3187654bc499bb8827dd26da43e92f06).
+- GitHub Actions run [#48664783089](https://github.com/realLesiedd/fnv_recomp_ios/actions/runs/48664783089) passed the source-safety job, iOS ARM64 compile, unsigned smoke IPA packaging, and artifact upload (`FNV-iOS-Smoke-IPA`). This build does not compile generated game code.
 - No proprietary game inputs or generated files were used. The command has not been run against a supported executable; generated output and iOS compilation remain unverified. No gameplay test was performed.
 
 **Remaining**

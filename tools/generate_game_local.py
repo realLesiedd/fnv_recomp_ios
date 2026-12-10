@@ -9,6 +9,7 @@ game data, generator source, or metadata.
 from __future__ import annotations
 
 import argparse
+import hashlib
 import importlib.metadata
 import json
 import os
@@ -21,6 +22,9 @@ import tempfile
 
 UPSTREAM_REVISION = "6f718f9feaa766abd4c8ee3c5ed5246b7dc9f57b"
 METADATA_REVISION = "091be58e3187654bc499bb8827dd26da43e92f06"
+GENERATOR_BLOB_SHA = "a82aa18b0e6c7f6442c445c46c514b0a8dc9651a"
+UNITS_BLOB_SHA = "19d0beca63a0f8307f61712dad90eb165773a5c0"
+IMAGE_CHECK_BLOB_SHA = "6e609dcaa849c65bca8e21982cadb05f584ae058"
 SUPPORTED_EXE_SIZE = 16_084_808
 EXPECTED_PROBE_COUNT = 12
 REQUIRED_CAPSTONE = "5.0.3"
@@ -46,6 +50,12 @@ def _read_json(path: Path, description: str):
         raise GenerationError(f"Cannot read {description} as JSON: {path} ({exc})") from exc
 
 
+def _git_blob_sha(path: Path) -> str:
+    data = path.read_bytes()
+    header = f"blob {len(data)}\0".encode("ascii")
+    return hashlib.sha1(header + data).hexdigest()
+
+
 def _check_dependencies() -> None:
     if sys.version_info < (3, 10):
         raise GenerationError("Python 3.10 or newer is required.")
@@ -61,17 +71,25 @@ def _check_dependencies() -> None:
             f"capstone {REQUIRED_CAPSTONE} is required; this Python has {capstone_version}."
         )
     try:
+        import capstone  # noqa: F401 - verify the pinned package imports in this interpreter
         importlib.metadata.version("pefile")
+        import pefile  # noqa: F401 - fail here with a clear local dependency error
     except importlib.metadata.PackageNotFoundError as exc:
         raise GenerationError(
             "Missing Python dependency 'pefile'. Install it with: python3 -m pip install pefile"
         ) from exc
+    except ImportError as exc:
+        raise GenerationError(f"A required generator dependency failed to import: {exc}") from exc
 
 
 def _check_upstream(upstream: Path) -> Path:
     generator = upstream / "tools" / "recomp.py"
     if not generator.is_file():
         raise GenerationError(f"Missing upstream generator: {generator}")
+    if _git_blob_sha(generator) != GENERATOR_BLOB_SHA:
+        raise GenerationError(
+            f"The upstream generator file has local modifications or does not match the audited snapshot: {generator}"
+        )
     try:
         revision = subprocess.run(
             ["git", "-C", str(upstream), "rev-parse", "HEAD"],
@@ -112,6 +130,10 @@ def _check_metadata(metadata: Path) -> tuple[Path, Path]:
         raise GenerationError(f"Missing function metadata: {units}")
     if not image_check.is_file():
         raise GenerationError(f"Missing executable fingerprint metadata: {image_check}")
+    if _git_blob_sha(units) != UNITS_BLOB_SHA:
+        raise GenerationError(f"Function metadata does not match the audited snapshot: {units}")
+    if _git_blob_sha(image_check) != IMAGE_CHECK_BLOB_SHA:
+        raise GenerationError(f"Executable fingerprints do not match the audited snapshot: {image_check}")
     units_data = _read_json(units, "function metadata")
     if not isinstance(units_data, (dict, list)) or not units_data:
         raise GenerationError(f"Function metadata is empty or has an unsupported shape: {units}")

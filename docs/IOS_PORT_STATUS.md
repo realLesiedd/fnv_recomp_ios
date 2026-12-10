@@ -13,6 +13,7 @@ Last updated: 2026-12-10
 - [x] Separate picker UI for decrypted `FalloutNV.exe` and game `Data` folder is included in the latest successful IPA.
 - [x] Latest importer build packaged and uploaded successfully: [GitHub Actions #48562332071](https://github.com/realLesiedd/fnv_recomp_ios/actions/runs/48562332071).
 - [x] Staged replacement implementation compiled and packaged in [GitHub Actions #48647884390](https://github.com/realLesiedd/fnv_recomp_ios/actions/runs/48647884390).
+- [x] Latest source-only iOS ARM64 smoke IPA built and uploaded in [GitHub Actions #48664783089](https://github.com/realLesiedd/fnv_recomp_ios/actions/runs/48664783089); it does not include generated game code.
 - [ ] Verify the new importer flow on a physical iPhone using the user's own files.
 - [ ] Verify imported files persist after force-quit/relaunch and can be replaced independently.
 

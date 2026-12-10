@@ -8,6 +8,9 @@ All notable project changes are recorded here. Entries distinguish code/build mi
 - Added a local-only generation command that checks pinned upstream/metadata revisions and supported executable size, validates required metadata and dependencies, stages output, and preserves the old output unless replacement is explicitly requested. A successful game-code generation remains unverified and generated sources are not linked into the iOS app.
 - Audited upstream local code-generation prerequisites and recorded the Steam executable limitation, required GOG executable version and `fnv_decomp` metadata, host dependencies, and output-size estimate.
 
+### Verified
+- Source-safety checks, iOS ARM64 compilation, unsigned smoke IPA packaging, and artifact upload passed in [GitHub Actions run #48664783089](https://github.com/realLesiedd/fnv_recomp_ios/actions/runs/48664783089). Artifact: `FNV-iOS-Smoke-IPA`. This is the bring-up/import app and contains no generated game code.
+
 ### Project tracking
 - Scoped automatic iOS CI runs to source, build-script, CMake, and workflow changes; documentation-only commits remain logged without triggering redundant app rebuilds.
 - Added the canonical roadmap, changelog, dated engineering log, architecture decision record, and contribution rules.

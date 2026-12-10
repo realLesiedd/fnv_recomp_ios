@@ -20,7 +20,7 @@ GitHub is the source of truth for all implementation work and project status.
 
 ## Latest build
 
-The game-import build completed successfully in [GitHub Actions run #48562332071](https://github.com/realLesiedd/fnv_recomp_ios/actions/runs/48562332071). It includes:
+The latest source-only smoke IPA was built and uploaded in [GitHub Actions run #48664783089](https://github.com/realLesiedd/fnv_recomp_ios/actions/runs/48664783089), artifact `FNV-iOS-Smoke-IPA`. It validates the iOS bring-up/import app and does not contain generated game code. It includes:
 - Native UIKit/`CAMetalLayer` BGRA presentation test.
 - Production FNV guest-memory allocator smoke test.
 - Separate Files pickers for decrypted `FalloutNV.exe` and the game's `Data` folder.
