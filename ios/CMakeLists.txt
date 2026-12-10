@@ -74,6 +74,7 @@ target_compile_options(fnv_platform_ios PRIVATE -fobjc-arc)
 target_link_libraries(fnv_platform_ios PRIVATE
     "-framework UIKit"
     "-framework Foundation"
+    "-framework UniformTypeIdentifiers"
     "-framework Metal"
     "-framework QuartzCore"
 )
