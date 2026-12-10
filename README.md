@@ -14,6 +14,7 @@ GitHub is the source of truth for all implementation work and project status.
 - [iOS port status](docs/IOS_PORT_STATUS.md) — verified capabilities and remaining gates.
 - [Architecture decisions](docs/ARCHITECTURE_DECISIONS.md) — recorded technical choices and rationale.
 - [Development rules](CONTRIBUTING.md) — how changes and test results are recorded.
+- [Architecture decisions](docs/ARCHITECTURE_DECISIONS.md) — recorded choices and trade-offs.
 - [Open GitHub issues](https://github.com/realLesiedd/fnv_recomp_ios/issues).
 - [Active implementation PR](https://github.com/realLesiedd/fnv_recomp_ios/pull/2).
 
