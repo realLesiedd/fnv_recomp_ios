@@ -109,7 +109,7 @@ static NSString *RunDocumentsTest(void) {
     subtitle.textColor = [UIColor colorWithWhite:0.78 alpha:1.0];
     subtitle.font = [UIFont systemFontOfSize:14];
 
-    _metalView = [[FNVMetalView alloc] initWithFrame:CGRectZero];
+    _metalView = [[FNVMetalView alloc] initWithFrame:CGRectMake(0, 0, 0, 0)];
     _metalView.layer.cornerRadius = 10;
     _metalView.layer.masksToBounds = YES;
 
