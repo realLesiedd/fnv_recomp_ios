@@ -18,9 +18,18 @@ if(NOT FFMPEG_ROOT)
     message(FATAL_ERROR "Build FFmpeg first with tools/build_ffmpeg_ios.sh and pass -DFFMPEG_ROOT=<prefix>.")
 endif()
 
-find_path(FFMPEG_INCLUDE_DIR libavcodec/avcodec.h PATHS "${FFMPEG_ROOT}/include" NO_DEFAULT_PATH REQUIRED)
-find_library(FFMPEG_AVCODEC_LIBRARY avcodec PATHS "${FFMPEG_ROOT}/lib" NO_DEFAULT_PATH REQUIRED)
-find_library(FFMPEG_AVUTIL_LIBRARY avutil PATHS "${FFMPEG_ROOT}/lib" NO_DEFAULT_PATH REQUIRED)
+set(FFMPEG_INCLUDE_DIR "${FFMPEG_ROOT}/include")
+set(FFMPEG_AVCODEC_LIBRARY "${FFMPEG_ROOT}/lib/libavcodec.a")
+set(FFMPEG_AVUTIL_LIBRARY "${FFMPEG_ROOT}/lib/libavutil.a")
+foreach(_fnv_ffmpeg_file IN ITEMS
+    "${FFMPEG_INCLUDE_DIR}/libavcodec/avcodec.h"
+    "${FFMPEG_AVCODEC_LIBRARY}"
+    "${FFMPEG_AVUTIL_LIBRARY}")
+    if(NOT EXISTS "${_fnv_ffmpeg_file}")
+        message(FATAL_ERROR "Missing iOS FFmpeg build output: ${_fnv_ffmpeg_file}")
+    endif()
+endforeach()
+message(STATUS "FNV: using FFmpeg headers and static libraries from ${FFMPEG_ROOT}")
 
 include(FetchContent)
 set(SDL_SHARED OFF CACHE BOOL "Build SDL as a static library" FORCE)
