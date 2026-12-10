@@ -1,6 +1,8 @@
 name: iOS arm64 runtime smoke
 
 on:
+  push:
+    branches: [ios/port-foundation]
   pull_request:
     branches: [main]
   workflow_dispatch:
