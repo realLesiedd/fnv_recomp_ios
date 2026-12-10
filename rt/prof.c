@@ -1,3 +1,8 @@
+/* Sampling profiler: iOS disables signal-based PC sampling; iOS smoke/runtime builds retain frame timing. */
+#ifdef FNV_IOS
+void prof_slow_frame(double frame_ms) { (void)frame_ms; }
+void rt_prof_start(void) {}
+#else
 /* Built-in sampling profiler for the game's main thread (thread 0), so a log from the console says where its time
  * goes. A helper thread interrupts thread 0 about 200 times a second (SIGUSR1); the handler only stores the
  * interrupted program counter. Every five seconds the samples are sorted into four groups and logged:
@@ -225,3 +230,5 @@ void rt_prof_start(void) {
   pthread_attr_destroy(&at);
   rt_log("profiler: sampling the main thread about 200 times a second; a summary every 5 seconds (iProfiler=0 turns it off)");
 }
+
+#endif /* FNV_IOS */
