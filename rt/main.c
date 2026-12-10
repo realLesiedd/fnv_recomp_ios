@@ -476,6 +476,10 @@ extern void api_set_cmdline(const char *);
    addresses are symbolized offline against the build (PS5: llvm-pie.elf, minus 0x400000) */
 static volatile u64 g_sample[12];
 static volatile int g_sample_n = -1;
+#ifdef FNV_IOS
+/* iOS smoke/runtime builds disable host-PC sampling; SIGUSR2 is not needed by the guest runtime. */
+static void on_sample(int sig, siginfo_t *si, void *ucv) { (void)sig; (void)si; (void)ucv; }
+#else
 static void on_sample(int sig, siginfo_t *si, void *ucv) {
   (void)sig; (void)si;
   ucontext_t *uc = ucv;
@@ -496,6 +500,8 @@ static void on_sample(int sig, siginfo_t *si, void *ucv) {
   }
   __atomic_store_n(&g_sample_n, n, __ATOMIC_RELEASE);
 }
+
+#endif /* FNV_IOS */
 static void sample_thread(int t) {
   if (!g_pth_set[t]) return;
   __atomic_store_n(&g_sample_n, -1, __ATOMIC_RELEASE);
