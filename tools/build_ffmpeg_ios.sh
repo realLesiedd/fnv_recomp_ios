@@ -21,6 +21,8 @@ RANLIB="$(xcrun --sdk iphoneos --find ranlib)"
 cd "$SOURCE"
 ./configure \
     --prefix="$DEST" \
+    --incdir="$DEST/include" \
+    --libdir="$DEST/lib" \
     --target-os=darwin \
     --arch=arm64 \
     --cc="$CC" \
