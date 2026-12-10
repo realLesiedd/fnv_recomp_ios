@@ -205,6 +205,45 @@ static NSString *RunDocumentsTest(void) {
     [self presentViewController:picker animated:YES completion:nil];
 }
 
+// Copy beside the destination first so a failed copy leaves the current import intact.
+- (BOOL)installImportFromURL:(NSURL *)sourceURL atPath:(NSString *)destinationPath error:(NSError **)error {
+    NSFileManager *fm = NSFileManager.defaultManager;
+    NSString *parent = destinationPath.stringByDeletingLastPathComponent;
+    NSString *token = NSUUID.UUID.UUIDString;
+    NSString *stagedPath = [parent stringByAppendingPathComponent:[@".fnv-import-stage-" stringByAppendingString:token]];
+    NSString *backupPath = [parent stringByAppendingPathComponent:[@".fnv-import-backup-" stringByAppendingString:token]];
+    NSURL *stagedURL = [NSURL fileURLWithPath:stagedPath];
+    NSURL *destinationURL = [NSURL fileURLWithPath:destinationPath];
+
+    if (![fm copyItemAtURL:sourceURL toURL:stagedURL error:error]) return NO;
+
+    BOOL hadPrevious = [fm fileExistsAtPath:destinationPath];
+    if (hadPrevious && ![fm moveItemAtPath:destinationPath toPath:backupPath error:error]) {
+        [fm removeItemAtURL:stagedURL error:nil];
+        return NO;
+    }
+
+    NSError *installError = nil;
+    if (![fm moveItemAtURL:stagedURL toURL:destinationURL error:&installError]) {
+        NSError *restoreError = nil;
+        BOOL restored = !hadPrevious || [fm moveItemAtPath:backupPath toPath:destinationPath error:&restoreError];
+        [fm removeItemAtURL:stagedURL error:nil];
+        if (!restored) {
+            if (error) *error = [NSError errorWithDomain:@"FNVImport" code:4 userInfo:@{
+                NSLocalizedDescriptionKey: [NSString stringWithFormat:@"Import failed (%@), and restoring the previous import also failed (%@). The previous copy remains at %@.", installError.localizedDescription, restoreError.localizedDescription, backupPath]
+            }];
+        } else if (error) {
+            *error = installError;
+        }
+        return NO;
+    }
+
+    if (hadPrevious && ![fm removeItemAtPath:backupPath error:nil]) {
+        // The new import is installed successfully; stale backups are private and can be removed later.
+    }
+    return YES;
+}
+
 - (void)documentPickerWasCancelled:(UIDocumentPickerViewController *)controller {
     (void)controller; _pendingImport = 0;
 }
@@ -240,8 +279,7 @@ static NSString *RunDocumentsTest(void) {
             if (!copyError && contents.count == 0)
                 copyError = [NSError errorWithDomain:@"FNVImport" code:3 userInfo:@{NSLocalizedDescriptionKey:@"The selected Data folder is empty."}];
         }
-        if (!copyError && [fm fileExistsAtPath:destinationPath]) [fm removeItemAtPath:destinationPath error:&copyError];
-        if (!copyError) copied = [fm copyItemAtURL:readURL toURL:[NSURL fileURLWithPath:destinationPath] error:&copyError];
+        if (!copyError) copied = [self installImportFromURL:readURL atPath:destinationPath error:&copyError];
     }];
     if (scoped) [source stopAccessingSecurityScopedResource];
 

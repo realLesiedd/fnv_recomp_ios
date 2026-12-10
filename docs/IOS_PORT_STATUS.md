@@ -12,6 +12,7 @@ Last updated: 2026-12-10
 - [x] FNV runtime C sources and D3D9 software-renderer source compile for iOS ARM64.
 - [x] Separate picker UI for decrypted `FalloutNV.exe` and game `Data` folder is included in the latest successful IPA.
 - [x] Latest importer build packaged and uploaded successfully: [GitHub Actions #48562332071](https://github.com/realLesiedd/fnv_recomp_ios/actions/runs/48562332071).
+- [ ] Staged replacement implementation is in source; updated iOS compilation is pending.
 - [ ] Verify the new importer flow on a physical iPhone using the user's own files.
 - [ ] Verify imported files persist after force-quit/relaunch and can be replaced independently.
 
@@ -25,7 +26,7 @@ Each is copied into the app's private container:
 - `Documents/GameInput/FalloutNV.exe`
 - `Documents/GameInput/Data/`
 
-The importer build has passed hosted iOS ARM64 compile and packaging. It has not yet been confirmed on-device with actual imported game files. The app stores the inputs only; it does not yet run the generator or game.
+The previous importer build passed hosted iOS ARM64 compile and packaging. A source update now copies replacements to a temporary sibling first, then moves the current import aside and installs the staged copy; on installation failure it attempts to restore the previous copy. This source update has not yet passed iOS compilation or physical-device checks. The importer stores inputs only; it does not yet run the generator or game.
 
 ## Architecture
 

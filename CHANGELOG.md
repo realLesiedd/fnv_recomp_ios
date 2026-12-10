@@ -20,6 +20,7 @@ All notable project changes are recorded here. Entries distinguish code/build mi
 - Project changelog, dated development log, roadmap, and GitHub issue tracking.
 
 ### Fixed
+- Import replacement now copies into a temporary sibling path before swapping it into place, preserving the previous import when the incoming copy fails and attempting restoration if installation fails.
 - iOS compile issues in the separate import flow by using Uniform Type Identifiers supported by the target SDK.
 - iOS link failure by linking the `UniformTypeIdentifiers` framework.
 - Executable picker validation so it rejects a folder and requires the expected `FalloutNV.exe` filename.
@@ -31,6 +32,7 @@ All notable project changes are recorded here. Entries distinguish code/build mi
 - Earlier physical-device run passed the then-current guest-memory, threading, and sandbox checks.
 
 ### Not yet verified / not included
+- Staged import replacement has not yet been built by CI or exercised on a physical iPhone.
 - New separate file-import flow has not yet been confirmed on the physical iPhone.
 - App stores the user's files locally; it does not yet generate the translated game code or launch FNV.
 - The Metal test is synthetic; no actual game-rendered frame has been shown.

@@ -2,6 +2,22 @@
 
 This is the chronological engineering record for the iOS port. Entries state what changed, why, how it was tested, and what remains unverified. The Git commit history is the definitive source for exact diffs.
 
+## 2026-12-10 — Preserve existing imports during replacement
+
+**Change**
+- Changed the importer to copy a selected item to a unique temporary path beside its destination before touching the current import.
+- Once the staged copy succeeds, the existing item is moved to a unique backup path and the staged item is moved into place. If installation fails, the importer attempts to restore the backup and reports the backup path if restoration also fails.
+- Executable and Data imports remain independent and private to the app container.
+
+**Verification**
+- Source inspection only; no iOS SDK is available in this workspace, so the updated Objective-C code has not been compiled here.
+- No physical-device import, persistence, or replacement test was run. The previous successful IPA predates this source change: [Actions run #48562332071](https://github.com/realLesiedd/fnv_recomp_ios/actions/runs/48562332071).
+- No game inputs or generated code were used.
+
+**Remaining**
+- Confirm the new source compiles and package it through hosted iOS CI.
+- Exercise failed-copy and successful-replacement behavior, persistence, and separate imports on a physical iPhone using the user's local files.
+
 ## 2026-12-10 — CI scope and project tracking
 
 **Change**

@@ -12,7 +12,8 @@ Last updated: 2026-12-10. This roadmap is maintained in GitHub alongside the cod
 | Production guest-memory test | Passed on device (previous build) | [Development log](docs/DEVELOPMENT_LOG.md) |
 | Native Metal presentation test | Passed on device (previous build) | [Development log](docs/DEVELOPMENT_LOG.md) |
 | Separate decrypted EXE / Data import UI | Built; device test pending | [Issue #3](https://github.com/realLesiedd/fnv_recomp_ios/issues/3) |
-| Confirm local import persistence and replacement | Pending | [Issue #3](https://github.com/realLesiedd/fnv_recomp_ios/issues/3) |
+| Stage replacement before install and preserve prior import on copy/install failure | Implemented in source; build pending | [Issue #3](https://github.com/realLesiedd/fnv_recomp_ios/issues/3) |
+| Confirm local import persistence and replacement on device | Pending | [Issue #3](https://github.com/realLesiedd/fnv_recomp_ios/issues/3) |
 
 ## Next milestones
 

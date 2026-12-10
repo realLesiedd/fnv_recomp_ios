@@ -26,7 +26,7 @@ The game-import build completed successfully in [GitHub Actions run #48562332071
 - Separate Files pickers for decrypted `FalloutNV.exe` and the game's `Data` folder.
 - Local storage at `Documents/GameInput/`.
 
-The import flow is compiled into the IPA, but still needs physical-iPhone verification with the user's files.
+The import flow is compiled into the IPA. Replacement now stages a complete copy before installing it and restores the previous import if installation fails. This update still needs an iOS build and physical-iPhone verification with the user's files.
 
 ## Technical direction
 
