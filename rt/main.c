@@ -19,7 +19,7 @@
 #ifdef __PROSPERO__
 #include <ps5platform/context.h> /* the console's ucontext layout (registers for the stall sampler) */
 #include <ps5platform/kernel.h>  /* sceKernelAvailableFlexibleMemorySize, for the perf line */
-#else
+#elif !defined(FNV_IOS)
 #include <ucontext.h>
 #endif
 
@@ -560,12 +560,18 @@ void rt_perf_frame(double present_ms) {
 /* CPU used by each guest thread since the last perf line (pthread_getcpuclockid), and the whole process
    (getrusage), so a busy thread shows up by name */
 #include <sys/resource.h>
+#ifdef FNV_IOS
+/* Darwin does not expose pthread_getcpuclockid on iOS; per-thread CPU
+ * accounting is diagnostic only, so leave it unavailable on this platform. */
+static double thread_cpu(int t) { (void)t; return -1; }
+#else
 static double thread_cpu(int t) {
   clockid_t id;
   struct timespec ts;
   if (!g_pth_set[t] || pthread_getcpuclockid(g_pth[t], &id) || clock_gettime(id, &ts)) return -1;
   return ts.tv_sec + ts.tv_nsec / 1e9;
 }
+#endif
 static double process_cpu(void) {
   struct rusage ru;
   if (getrusage(RUSAGE_SELF, &ru)) return -1;
