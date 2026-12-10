@@ -10,12 +10,11 @@ This is the chronological engineering record for the iOS port. Entries state wha
 - Executable and Data imports remain independent and private to the app container.
 
 **Verification**
-- Source inspection only; no iOS SDK is available in this workspace, so the updated Objective-C code has not been compiled here.
-- No physical-device import, persistence, or replacement test was run. The previous successful IPA predates this source change: [Actions run #48562332071](https://github.com/realLesiedd/fnv_recomp_ios/actions/runs/48562332071).
+- GitHub Actions run [#48647884390](https://github.com/realLesiedd/fnv_recomp_ios/actions/runs/48647884390) passed source safety, iOS ARM64 compilation, IPA packaging, and artifact upload. Artifact: `FNV-iOS-Smoke-IPA`.
+- No physical-device import, persistence, or replacement test was run.
 - No game inputs or generated code were used.
 
 **Remaining**
-- Confirm the new source compiles and package it through hosted iOS CI.
 - Exercise failed-copy and successful-replacement behavior, persistence, and separate imports on a physical iPhone using the user's local files.
 
 ## 2026-12-10 — CI scope and project tracking

@@ -30,9 +30,10 @@ All notable project changes are recorded here. Entries distinguish code/build mi
 - Unsigned IPA packaged and uploaded as artifact `FNV-iOS-Smoke-IPA`.
 - Earlier Metal-enabled build was run by the user on a physical iPhone and visibly presented the synthetic Metal test pattern.
 - Earlier physical-device run passed the then-current guest-memory, threading, and sandbox checks.
+- Staged replacement implementation compiled and packaged in GitHub Actions run [#48647884390](https://github.com/realLesiedd/fnv_recomp_ios/actions/runs/48647884390); artifact `FNV-iOS-Smoke-IPA` was uploaded.
 
 ### Not yet verified / not included
-- Staged import replacement has not yet been built by CI or exercised on a physical iPhone.
+- Staged import replacement has not yet been exercised on a physical iPhone.
 - New separate file-import flow has not yet been confirmed on the physical iPhone.
 - App stores the user's files locally; it does not yet generate the translated game code or launch FNV.
 - The Metal test is synthetic; no actual game-rendered frame has been shown.
