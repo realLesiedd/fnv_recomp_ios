@@ -2,6 +2,24 @@
 
 This is the chronological engineering record for the iOS port. Entries state what changed, why, how it was tested, and what remains unverified. The Git commit history is the definitive source for exact diffs.
 
+## 2026-12-10 — CI scope and project tracking
+
+**Change**
+- Limited automatic iOS build workflow triggers to changes in iOS/runtime source, tools, CMake, workflow, and protected-file rules. Documentation-only commits still appear in Git history but do not queue expensive iOS builds.
+- Added the canonical changelog, roadmap, dated engineering log, architecture decision record, and contribution rules.
+- Added pull-request and task templates requiring acceptance criteria, verification evidence, and game-file safety checks.
+- Updated the root README and status page to link the canonical records.
+- Created GitHub issues #3, #4, and #5 for importer device QA, local ARM64 generation, and runtime/lifecycle integration.
+
+**Verification**
+- Tracking documents and templates are committed to `ios/port-foundation`.
+- Build-input workflow still includes a manual `workflow_dispatch` path.
+- Latest importer app build remains [Actions run #48562332071](https://github.com/realLesiedd/fnv_recomp_ios/actions/runs/48562332071).
+- Active implementation PR: [#2](https://github.com/realLesiedd/fnv_recomp_ios/pull/2).
+
+**Ongoing rule**
+Every future source, build, fix, and test change must have a GitHub commit, with changelog/development-log/roadmap updates where applicable. Hosted CI must never receive proprietary game inputs or generated code.
+
 ## 2026-12-10 — GitHub project tracking established
 
 **Change**
