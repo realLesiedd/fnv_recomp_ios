@@ -54,6 +54,14 @@ static NSString *RunThreadTest(void) {
     return @"PASS — pthread create/join";
 }
 
+extern int fnv_runtime_vm_smoke(void);
+
+static NSString *RunRuntimeMemoryTest(void) {
+    int result = fnv_runtime_vm_smoke();
+    if (result == 0) return @"PASS — production mem.c reserved 4 GiB, committed, queried, and released guest memory";
+    return [NSString stringWithFormat:@"FAIL — production mem.c test code %d", result];
+}
+
 static NSString *RunDocumentsTest(void) {
     NSString *docs = NSSearchPathForDirectoriesInDomains(NSDocumentDirectory, NSUserDomainMask, YES).firstObject;
     if (docs.length == 0) return @"FAIL — Documents directory unavailable";
@@ -138,6 +146,7 @@ static NSString *RunDocumentsTest(void) {
     NSArray<NSString *> *checks = @[
         [@"4 GiB guest address window: " stringByAppendingString:RunAddressSpaceTest()],
         RunThreadTest(),
+        RunRuntimeMemoryTest(),
         RunDocumentsTest()
     ];
     NSUInteger passed = 0;
