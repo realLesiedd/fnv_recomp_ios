@@ -1,5 +1,8 @@
 /* Loader and core runtime: guest address space, image mapping, dispatch, threads. */
 #define _GNU_SOURCE
+#if defined(FNV_IOS) && !defined(_XOPEN_SOURCE)
+#define _XOPEN_SOURCE 700 /* Apple's ucontext.h requires an X/Open feature-test level. */
+#endif
 #include "rt.h"
 #ifdef FNV_IOS
 #include "ios_runtime.h"

@@ -55,7 +55,8 @@
 - Corrected README, roadmap, changelog, and iOS status to remove the unsupported lock-pointer inference and state that no frame/menu has been reached.
 
 **Verification pending**
-- Compile/package the public source-only iOS target and the private generated-game IPA, then have the user install the private artifact and capture the new `fnv.log`. Original game files remain local; generated game code stays only in the private repository/build path.
+- Public run [#48694669690](https://github.com/realLesiedd/fnv_recomp_ios/actions/runs/48694669690) passed source/game-data safety but failed compiling `rt/main.c`: Apple's `ucontext.h` requires `_XOPEN_SOURCE`. Added the iOS feature-test definition before the runtime headers; corrected public/private compile and package runs are pending.
+- Then have the user install the private artifact and capture the new `fnv.log`. Original game files remain local; generated game code stays only in the private repository/build path.
 
 **GitHub tracking**
 - The source fix and status will be recorded on public PR #2 without generated sources. Private CI build artifacts remain in the private repository.
