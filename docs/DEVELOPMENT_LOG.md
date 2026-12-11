@@ -37,6 +37,7 @@
 - The user manually imported the GOG `FalloutNV.exe` and supplied `fnv.log` from the iPhone.
 - The runtime recognized GOG 1.4.0.525, bound 280 imports, mapped 87,340 recompiled functions, created its D3D9 device at 3840x2160, and reached creation of a face colour target.
 - It then faulted at guest address `0x28`; the last API was `LeaveCriticalSection`, whose logged return address is `0x00a01dd5`. The low-pointer guard did not fire. The API therefore returned before the later fault, correcting the earlier inference that the critical-section argument was probably `0x1c`. The runtime stopped with exit code 3 and presented zero frames. Exact faulting host PC is not included in this log.
+- The host backtrace places the failure in the guest-function chain `f_00ECC4DB` → `f_0086A850` → `f_00702250` → `f_00709FD0` → `f_0070ADB0`, after the face colour target log. Local generated C shows `f_0070ADB0` calls helper `f_00A01B00` at guest address `0x70af72`; that helper releases a critical section at `0x00a01dcf`, resumes at `0x00a01dd5`, then returns to `0x70af77`. This narrows the call path but does not identify which later instruction dereferenced guest address `0x28`.
 - `Fallout_default.ini` and `VeryHigh.ini` are also missing from the imported game root, but the runtime continued past those warnings. Their role in this crash is not established.
 
 **v64 diagnostic build ready; device retest pending**
