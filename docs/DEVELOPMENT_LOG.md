@@ -63,6 +63,15 @@
 **GitHub tracking**
 - The source fix and status will be recorded on public PR #2 without generated sources. Private CI build artifacts remain in the private repository.
 
+## 2026-12-11 — Log the host API active at a fault
+
+**Finding and change**
+- Source review confirmed `rt_call_ind` stores the last API name and guest return address before it calls the host implementation. Those fields cannot prove that the call returned.
+- The runtime already tracks the outer host API in `g_in_api` while it executes, but `rt_fatal` did not print it. Bumped the log version to v65 and added the active API state to fatal diagnostics alongside signal code and host PC.
+
+**Verification pending**
+- Compile/package the public source-only target and the private generated-game IPA, then test v65 on the iPhone. Keep original game files local and generated code limited to the user's private repo/build path.
+
 This is the chronological engineering record for the iOS port. Entries state what changed, why, how it was tested, and what remains unverified. The Git commit history is the definitive source for exact diffs.
 
 ## 2026-12-10 — Confirm separate game-file imports and persistence on physical iPhone

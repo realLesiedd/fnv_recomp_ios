@@ -6,7 +6,7 @@ Last updated: 2026-12-11. This roadmap is maintained in GitHub alongside the cod
 
 **Latest source-only build passed.** The unsigned iOS ARM64 smoke IPA built and uploaded in [Actions run #48694933077](https://github.com/realLesiedd/fnv_recomp_ios/actions/runs/48694933077). Its safety job passed, and the artifact contains no generated game code.
 
-The latest v64 private IPA is [run #48694978512](https://github.com/realLesiedd/fnv_recomp_ps5/actions/runs/48694978512), artifact `FNV-iOS-Menu-Private` (19.1 MB; expires 2026-12-18 02:04 UTC). It compiled/linked generated game code and packaged successfully using public source commit `28f78d1`. v64 reports signal code and exact host fault PC, with symbol/offset when available. It needs a physical-device retest; the previous run faulted before its first frame, and the main menu remains unverified.
+The latest packaged IPA is v64 in [run #48694978512](https://github.com/realLesiedd/fnv_recomp_ps5/actions/runs/48694978512), artifact `FNV-iOS-Menu-Private` (19.1 MB; expires 2026-12-18 02:04 UTC). v65 is in progress to add the active host API to the fault log in addition to signal code and exact host PC. The previous device run faulted before its first frame; no main menu is verified.
 
 | Work item | Status | Evidence / tracking |
 |---|---|---|
@@ -46,7 +46,7 @@ The latest v64 private IPA is [run #48694978512](https://github.com/realLesiedd/
 - [x] Add separate executable and Data folder import controls to the game app; included in private run [#48683846111](https://github.com/realLesiedd/fnv_recomp_ps5/actions/runs/48683846111).
 - [x] Compile/package the EXE-specific picker and caller-address diagnostics in private run [#48687387261](https://github.com/realLesiedd/fnv_recomp_ps5/actions/runs/48687387261).
 - [x] Compile and package v64 diagnostics with the generated game app in private run [#48694978512](https://github.com/realLesiedd/fnv_recomp_ps5/actions/runs/48694978512).
-- [ ] Install v64 and retest startup; previous log records `LeaveCriticalSection` as the last API before the `0x28` guest fault, but does not show whether the API returned. No frame was presented.
+- [ ] Compile and package v65 API-in-progress diagnostics, then install and retest startup; previous log does not show whether its last API returned.
 - [ ] Verify actual D3D9-rendered frames through the Metal view.
 - [ ] Reach the New Vegas main menu on a physical iPhone and verify the menu options are visible.
 - Tracking: [#4 local ARM64 generation](https://github.com/realLesiedd/fnv_recomp_ios/issues/4), [#5 runtime/lifecycle](https://github.com/realLesiedd/fnv_recomp_ios/issues/5).

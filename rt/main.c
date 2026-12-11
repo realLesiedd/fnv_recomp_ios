@@ -29,7 +29,7 @@
 #include <ucontext.h>
 #endif
 
-#define FNV_RELEASE "v64" /* printed at the top of the log so a log shows which build produced it */
+#define FNV_RELEASE "v65" /* printed at the top of the log so a log shows which build produced it */
 
 int g_trace;
 u32 g_peb;
@@ -103,7 +103,10 @@ void rt_fatal(Ctx *c, const char *fmt, ...) {
     }
     { int ti = c->thread_index & (MAXTHR - 1);
       const char *la = g_last_api[ti]; /* per-thread slot: a thread-local here cost a lookup on every API call */
-      fprintf(stderr, "    last API called on this thread: %s (return address %08x)\n", la ? la : "(none)", g_last_ret[ti]); }
+      const char *active = g_in_api[ti];
+      fprintf(stderr, "    last API entered on this thread: %s (guest return address %08x)\n", la ? la : "(none)",
+              g_last_ret[ti]);
+      fprintf(stderr, "    host API still active on this thread: %s\n", active ? active : "(none)"); }
   }
   fprintf(stderr, "    host backtrace (f_XXXXXXXX = guest function at that address; rt_fatal is at %p):\n", (void *)&rt_fatal);
   dump_backtrace();

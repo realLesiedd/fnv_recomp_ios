@@ -2,7 +2,7 @@
 
 A dedicated iOS ARM64 port of the existing Fallout: New Vegas static recompilation project.
 
-**Current build:** v64 private game IPA [run #48694978512](https://github.com/realLesiedd/fnv_recomp_ps5/actions/runs/48694978512), artifact `FNV-iOS-Menu-Private` (19.1 MB; expires 2026-12-18 02:04 UTC). It adds the exact iOS host fault PC and signal code to the runtime log and successfully compiled/packaged with generated game code in private CI. It is ready for device retest. The previous device log recognized GOG 1.4.0.525 and created the D3D device, but faulted at guest address `0x28` before its first frame. The main menu remains unverified.
+**Latest packaged build:** v64 private game IPA [run #48694978512](https://github.com/realLesiedd/fnv_recomp_ps5/actions/runs/48694978512), artifact `FNV-iOS-Menu-Private` (19.1 MB; expires 2026-12-18 02:04 UTC). It adds host-PC and signal-code diagnostics and compiled/packaged with generated game code in private CI. v65 is in progress; it also logs which host API was still active at the fault, so the crash log can distinguish an in-progress `LeaveCriticalSection` from later guest execution. The previous device log reached D3D setup but faulted before its first frame. The main menu remains unverified.
 
 ## Project tracking
 
@@ -32,7 +32,7 @@ In the earlier source-only smoke app, the user confirmed the executable (15.3 MB
 
 ## First game-menu milestone
 
-The target is the actual New Vegas main menu with its options visible. Local generation passed all 16 pinned fingerprints and produced 219 function source files (about 429 MB total). The v64 runtime diagnostics and generated game app compiled, linked, and packaged in private run #48694978512. The previous device log confirms D3D device creation but no frame; v64 is ready to capture the exact host fault PC if the crash repeats. Generated code remains only in the user's private repository; original game files remain local.
+The target is the actual New Vegas main menu with its options visible. Local generation passed all 16 pinned fingerprints and produced 219 function source files (about 429 MB total). The v64 runtime diagnostics and generated game app compiled, linked, and packaged in private run #48694978512. v65 adds the host API-in-progress state to the fault log and is being built. The previous device log confirms D3D device creation but no frame. Generated code remains only in the user's private repository; original game files remain local.
 
 ## Technical direction
 
