@@ -46,7 +46,7 @@ The latest v64 private IPA is [run #48694978512](https://github.com/realLesiedd/
 - [x] Add separate executable and Data folder import controls to the game app; included in private run [#48683846111](https://github.com/realLesiedd/fnv_recomp_ps5/actions/runs/48683846111).
 - [x] Compile/package the EXE-specific picker and caller-address diagnostics in private run [#48687387261](https://github.com/realLesiedd/fnv_recomp_ps5/actions/runs/48687387261).
 - [x] Compile and package v64 diagnostics with the generated game app in private run [#48694978512](https://github.com/realLesiedd/fnv_recomp_ps5/actions/runs/48694978512).
-- [ ] Install v64 and retest startup; previous build faulted after `LeaveCriticalSection` returned and before presenting any frames.
+- [ ] Install v64 and retest startup; previous log records `LeaveCriticalSection` as the last API before the `0x28` guest fault, but does not show whether the API returned. No frame was presented.
 - [ ] Verify actual D3D9-rendered frames through the Metal view.
 - [ ] Reach the New Vegas main menu on a physical iPhone and verify the menu options are visible.
 - Tracking: [#4 local ARM64 generation](https://github.com/realLesiedd/fnv_recomp_ios/issues/4), [#5 runtime/lifecycle](https://github.com/realLesiedd/fnv_recomp_ios/issues/5).

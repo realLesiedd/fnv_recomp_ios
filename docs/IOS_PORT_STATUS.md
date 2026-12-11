@@ -26,7 +26,7 @@ Last updated: 2026-12-11
 - [x] v64 exact host-PC/signal-code diagnostics compiled and packaged with generated game code in private run [#48694978512](https://github.com/realLesiedd/fnv_recomp_ps5/actions/runs/48694978512); physical-device retest pending.
 - [x] Manual EXE import and runtime startup tested: GOG 1.4.0.525 recognized, 87,340 functions mapped, D3D device created.
 - [x] Build v64 fault diagnostics into the private game IPA; [run #48694978512](https://github.com/realLesiedd/fnv_recomp_ps5/actions/runs/48694978512) compiled/linked and packaged successfully.
-- [ ] Retest v64 on device. The previous run faults at guest address `0x28` after `LeaveCriticalSection` returned; no frame was presented.
+- [ ] Retest v64 on device. The previous log records `LeaveCriticalSection` as the last API before the guest fault at `0x28`, but does not establish whether the API returned; no frame was presented.
 - [ ] Reach the actual menu options and verify on-screen FPS.
 - [ ] Verify independent replacement of the executable and Data imports.
 
@@ -40,7 +40,7 @@ Each is copied into the app's private container:
 - `Documents/GameInput/FalloutNV.exe`
 - `Documents/GameInput/Data/`
 
-The user confirms Data import works in the game app and manually imported the supported GOG EXE. The log confirms version 1.4.0.525, 87,340 functions mapped, and D3D device creation. It then reports guest address `0x28`; the last API was `LeaveCriticalSection`, with return address `0x00a01dd5`. The low-pointer guard did not fire, so the earlier suggestion that the lock pointer was `0x1c` was wrong; the API returned and the fault occurred later in the guest execution path. v64 adds the signal code and exact host PC (plus symbol/offset when available) and was compiled/packaged with the game code in private [run #48694978512](https://github.com/realLesiedd/fnv_recomp_ps5/actions/runs/48694978512). It still needs device testing. No frame or main menu has been shown. The earlier 15.3 MB import and persistence confirmation came from the separate smoke app, not this game app.
+The user confirms Data import works in the game app and manually imported the supported GOG EXE. The log confirms version 1.4.0.525, 87,340 functions mapped, and D3D device creation. It then reports guest address `0x28`; the last API was `LeaveCriticalSection`, with return address `0x00a01dd5`. `rt_call_ind` records that API and return address before calling the host implementation, so the log alone cannot show whether `LeaveCriticalSection` returned. The low-pointer guard did not report an invalid low address, but this does not locate the later fault. v64 adds the signal code and exact host PC (plus symbol/offset when available) and was compiled/packaged with the game code in private [run #48694978512](https://github.com/realLesiedd/fnv_recomp_ps5/actions/runs/48694978512). It still needs device testing. No frame or main menu has been shown. The earlier 15.3 MB import and persistence confirmation came from the separate smoke app, not this game app.
 
 ## Architecture
 

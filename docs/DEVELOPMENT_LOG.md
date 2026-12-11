@@ -36,12 +36,12 @@
 **Device evidence**
 - The user manually imported the GOG `FalloutNV.exe` and supplied `fnv.log` from the iPhone.
 - The runtime recognized GOG 1.4.0.525, bound 280 imports, mapped 87,340 recompiled functions, created its D3D9 device at 3840x2160, and reached creation of a face colour target.
-- It then faulted at guest address `0x28`; the last API was `LeaveCriticalSection`, whose logged return address is `0x00a01dd5`. The low-pointer guard did not fire. The API therefore returned before the later fault, correcting the earlier inference that the critical-section argument was probably `0x1c`. The runtime stopped with exit code 3 and presented zero frames. Exact faulting host PC is not included in this log.
-- The host backtrace places the failure in the guest-function chain `f_00ECC4DB` → `f_0086A850` → `f_00702250` → `f_00709FD0` → `f_0070ADB0`, after the face colour target log. Local generated C shows `f_0070ADB0` calls helper `f_00A01B00` at guest address `0x70af72`; that helper releases a critical section at `0x00a01dcf`, resumes at `0x00a01dd5`, then returns to `0x70af77`. This narrows the call path but does not identify which later instruction dereferenced guest address `0x28`.
+- It then faulted at guest address `0x28`; the last API recorded was `LeaveCriticalSection`, with guest return address `0x00a01dd5`. `rt_call_ind` writes the API name and return address before it invokes the host implementation, so this log does not prove whether the API returned. The low-pointer guard did not report an invalid low address; if this was the `LeaveCriticalSection` call, its input passed that guard. The runtime stopped with exit code 3 and presented zero frames. Exact faulting host PC is not included in this log.
+- The host backtrace names guest-function frames `f_00ECC4DB`, `f_0086A850`, `f_00702250`, `f_00709FD0`, and `f_0070ADB0` after the face colour target log. Local generated C shows `f_0070ADB0` calls helper `f_00A01B00` at guest address `0x70af72`; the helper's code calls `LeaveCriticalSection` at `0x00a01dcf` and would continue at `0x00a01dd5` if the host call returns, then return to `0x70af77`. This narrows the path but does not establish that the API returned or identify the faulting instruction.
 - `Fallout_default.ini` and `VeryHigh.ini` are also missing from the imported game root, but the runtime continued past those warnings. Their role in this crash is not established.
 
 **v64 diagnostic build ready; device retest pending**
-- Private run [#48687387261](https://github.com/realLesiedd/fnv_recomp_ps5/actions/runs/48687387261) compiled and packaged the low-pointer guard and API return-address diagnostic, but the device log disproved that pointer hypothesis.
+- Private run [#48687387261](https://github.com/realLesiedd/fnv_recomp_ps5/actions/runs/48687387261) compiled and packaged the low-pointer guard and API-entry return-address diagnostic. The log rules out only a low argument reaching that guard; it does not prove that the API returned or rule out a fault inside its host implementation.
 - Added v64 diagnostics to report the signal code and exact host PC at the fault, with a symbol and offset when available. Apple's `ucontext.h` requires `_XOPEN_SOURCE`; the first public/private builds exposed this and the iOS feature-test definition fixed it.
 - Corrected public source-only run [#48694933077](https://github.com/realLesiedd/fnv_recomp_ios/actions/runs/48694933077) passed source/game-data safety, iOS ARM64 compilation, packaging, and upload. It contains no generated game code.
 - Private run [#48694978512](https://github.com/realLesiedd/fnv_recomp_ps5/actions/runs/48694978512) checked out public source commit `28f78d1e2843f94ca565bb289ca49838d1f44357`, compiled and linked all generated game sources, compiled the game app, packaged the unsigned IPA, and uploaded artifact `FNV-iOS-Menu-Private` (19.1 MB; ID 16478946097; expires 2026-12-18 02:04 UTC).
@@ -51,7 +51,7 @@
 ## 2026-12-11 — Correct startup fault diagnosis and add host-PC logging
 
 **Finding**
-- The latest device log from private build #48687387261 reports a guest fault at `0x28`, but `LeaveCriticalSection` is only the last API called. Its return address is `0x00a01dd5`, immediately before the caller resumes; the low-pointer guard did not fire. The fault is later in the guest execution path, and its exact host instruction was absent from the log.
+- The latest device log from private build #48687387261 reports a guest fault at `0x28`; `LeaveCriticalSection` is the last API recorded and its return address is `0x00a01dd5`. Since the runtime stores those values on API entry, the log does not prove the call returned. The low-pointer guard did not report a low argument, and the exact faulting host instruction was absent.
 
 **Change**
 - Bumped the runtime log version to v64 and added iOS signal code and host program-counter reporting, with `dladdr` symbol/offset data when available.
