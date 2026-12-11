@@ -25,7 +25,8 @@
 
 **Follow-up in progress**
 - Changed the executable picker to request a dynamic Uniform Type Identifier for the `.exe` extension (with a generic binary-data fallback), and to import a local copy from Files. This addresses providers that do not classify Windows executables as `public.item`.
-- The public source-only CI does not compile the private `FNVRecompGame` target. A private game build and another physical-device selection test are required.
+- Private run [#48686711067](https://github.com/realLesiedd/fnv_recomp_ps5/actions/runs/48686711067) compiled all generated game C files but failed while compiling `GameApp/main.m`: this Objective-C SDK exposes the binary data type as `UTTypeData`, not `UTType.data`. Corrected the fallback to the Objective-C constant; a fresh private build and device picker test are pending.
+- The public source-only CI does not compile the private `FNVRecompGame` target. The private build is also needed to compile and package the caller-address diagnostics.
 - Runtime startup was attempted, but no rendered frame, menu, FPS activity, or gameplay is verified.
 
 ## 2026-12-11 — Diagnose first game-runtime startup
