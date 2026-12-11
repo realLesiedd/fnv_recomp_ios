@@ -34,15 +34,28 @@
 ## 2026-12-11 — Diagnose first game-runtime startup
 
 **Device evidence**
-- The user manually imported the GOG `FalloutNV.exe` and supplied `GameUser/fnv.log` from the iPhone.
+- The user manually imported the GOG `FalloutNV.exe` and supplied `fnv.log` from the iPhone.
 - The runtime recognized GOG 1.4.0.525, bound 280 imports, mapped 87,340 recompiled functions, created its D3D9 device at 3840x2160, and reached creation of a face colour target.
-- It then faulted at guest address `0x28` while `LeaveCriticalSection` was the last API called; the runtime stopped with exit code 3 and presented zero frames. `k_LeaveCriticalSection` first reads the owner at `cs + 12`, so the lock argument is likely `0x1c`; the existing log does not include that argument or the guest call site.
+- It then faulted at guest address `0x28`; the last API was `LeaveCriticalSection`, whose logged return address is `0x00a01dd5`. The low-pointer guard did not fire. The API therefore returned before the later fault, correcting the earlier inference that the critical-section argument was probably `0x1c`. The runtime stopped with exit code 3 and presented zero frames. Exact faulting host PC is not included in this log.
 - `Fallout_default.ini` and `VeryHigh.ini` are also missing from the imported game root, but the runtime continued past those warnings. Their role in this crash is not established.
 
-**Diagnostic build complete; device retest pending**
-- Added a guard for impossible low critical-section pointers and included the API return address in fatal logs. Private run [#48687387261](https://github.com/realLesiedd/fnv_recomp_ps5/actions/runs/48687387261) compiled and packaged these changes.
+**Diagnostic build tested; next diagnostic pending**
+- Private run [#48687387261](https://github.com/realLesiedd/fnv_recomp_ps5/actions/runs/48687387261) compiled and packaged the low-pointer guard and API return-address diagnostic, but the device log disproved that pointer hypothesis.
+- Added v64 diagnostics to report the signal code and exact host PC at the fault, with a symbol and offset when available. Public source-only and private generated-game compile/package runs are pending.
 - The EXE picker uses an extension-specific Uniform Type Identifier and imports a local copy; the same private build contains this update.
-- The user needs to install this IPA, retest EXE selection, and start the runtime again. No game frame or main menu is verified.
+- This IPA was installed and tested; it recognizes the EXE but still presents no game frame. No main menu is verified.
+
+## 2026-12-11 — Correct startup fault diagnosis and add host-PC logging
+
+**Finding**
+- The latest device log from private build #48687387261 reports a guest fault at `0x28`, but `LeaveCriticalSection` is only the last API called. Its return address is `0x00a01dd5`, immediately before the caller resumes; the low-pointer guard did not fire. The fault is later in the guest execution path, and its exact host instruction was absent from the log.
+
+**Change**
+- Bumped the runtime log version to v64 and added iOS signal code and host program-counter reporting, with `dladdr` symbol/offset data when available.
+- Corrected README, roadmap, changelog, and iOS status to remove the unsupported lock-pointer inference and state that no frame/menu has been reached.
+
+**Verification pending**
+- Compile/package the public source-only iOS target and the private generated-game IPA, then have the user install the private artifact and capture the new `fnv.log`. Original game files remain local; generated game code stays only in the private repository/build path.
 
 **GitHub tracking**
 - The source fix and status will be recorded on public PR #2 without generated sources. Private CI build artifacts remain in the private repository.

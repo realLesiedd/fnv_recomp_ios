@@ -22,11 +22,11 @@
 #ifdef __PROSPERO__
 #include <ps5platform/context.h> /* the console's ucontext layout (registers for the stall sampler) */
 #include <ps5platform/kernel.h>  /* sceKernelAvailableFlexibleMemorySize, for the perf line */
-#elif !defined(FNV_IOS)
+#else
 #include <ucontext.h>
 #endif
 
-#define FNV_RELEASE "v63" /* printed at the top of the log so a log shows which build produced it */
+#define FNV_RELEASE "v64" /* printed at the top of the log so a log shows which build produced it */
 
 int g_trace;
 u32 g_peb;
@@ -469,9 +469,24 @@ static void on_fault(int sig, siginfo_t *si, void *uc) {
   u64 a = (u64)si->si_addr;
   Ctx *c = t_ctx;
   u64 gb = (u64)g_guest_mem;
+#ifdef FNV_IOS
+  ucontext_t *context = (ucontext_t *)uc;
+  uintptr_t pc = context && context->uc_mcontext ? (uintptr_t)context->uc_mcontext->__ss.__pc : 0;
+  Dl_info symbol = {0};
+  int has_symbol = pc && dladdr((void *)pc, &symbol) && symbol.dli_sname && symbol.dli_saddr;
+  const char *name = has_symbol ? symbol.dli_sname : "?";
+  long offset = has_symbol ? (long)((char *)pc - (char *)symbol.dli_saddr) : 0;
+  if (a >= gb && a < gb + 0x100000000ull)
+    rt_fatal(c, "guest memory fault (signal %d, code %d) at guest address %08x; host PC %p (%s+0x%lx)", sig,
+             si->si_code, (u32)(a - gb), (void *)pc, name, offset);
+  rt_fatal(c, "host fault (signal %d, code %d) at %p; host PC %p (%s+0x%lx)", sig, si->si_code, (void *)a,
+           (void *)pc, name, offset);
+#else
+  (void)uc;
   if (a >= gb && a < gb + 0x100000000ull)
     rt_fatal(c, "guest memory fault (signal %d) at guest address %08x", sig, (u32)(a - gb));
   rt_fatal(c, "host fault (signal %d) at %p", sig, (void *)a);
+#endif
 }
 
 extern void api_set_cmdline(const char *);

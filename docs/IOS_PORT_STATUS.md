@@ -25,7 +25,7 @@ Last updated: 2026-12-11
 - [x] User confirmed Data-folder import works in the game app on iPhone.
 - [x] Build EXE-specific Files picker and caller diagnostics in private run [#48687387261](https://github.com/realLesiedd/fnv_recomp_ps5/actions/runs/48687387261); physical-device selection retest pending.
 - [x] Manual EXE import and runtime startup tested: GOG 1.4.0.525 recognized, 87,340 functions mapped, D3D device created.
-- [ ] Retest startup using the build with a low-pointer guard and last-API caller address. The previous run stopped at `LeaveCriticalSection` on access `0x28` before any frame.
+- [ ] Build and retest v64 fault diagnostics. The latest run faults at guest address `0x28` after `LeaveCriticalSection` returned; no frame was presented.
 - [ ] Reach the actual menu options and verify on-screen FPS.
 - [ ] Verify independent replacement of the executable and Data imports.
 
@@ -39,7 +39,7 @@ Each is copied into the app's private container:
 - `Documents/GameInput/FalloutNV.exe`
 - `Documents/GameInput/Data/`
 
-The user confirms Data import works in the game app. The user manually imported the supported GOG EXE and started the runtime. The log confirms the executable was recognized, 87,340 functions mapped, and D3D device creation reached; the app then faulted during `LeaveCriticalSection` with access address `0x28` before any frames. Since the handler first reads the critical-section owner at `cs + 12`, the pointer was likely `0x1c`. Private build [#48687387261](https://github.com/realLesiedd/fnv_recomp_ps5/actions/runs/48687387261) now logs a low pointer and its guest caller directly. The EXE-specific picker and the diagnostics still need physical-device retesting. The earlier 15.3 MB import and persistence confirmation came from the separate smoke app, not this game app. No main menu has been shown.
+The user confirms Data import works in the game app and manually imported the supported GOG EXE. The log confirms version 1.4.0.525, 87,340 functions mapped, and D3D device creation. It then reports guest address `0x28`; the last API was `LeaveCriticalSection`, with return address `0x00a01dd5`. The low-pointer guard did not fire, so the earlier suggestion that the lock pointer was `0x1c` was wrong; the API returned and the fault occurred later in the guest execution path. v64 adds the signal code and exact host PC (plus symbol/offset when available); this diagnostic build still needs compiling and device retesting. No frame or main menu has been shown. The earlier 15.3 MB import and persistence confirmation came from the separate smoke app, not this game app.
 
 ## Architecture
 

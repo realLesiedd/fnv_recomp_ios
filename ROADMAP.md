@@ -6,7 +6,7 @@ Last updated: 2026-12-11. This roadmap is maintained in GitHub alongside the cod
 
 **Latest source-only build passed.** The unsigned iOS ARM64 smoke IPA built and uploaded in [Actions run #48687364551](https://github.com/realLesiedd/fnv_recomp_ios/actions/runs/48687364551). It does not include generated game code.
 
-The latest private IPA is [run #48687387261](https://github.com/realLesiedd/fnv_recomp_ps5/actions/runs/48687387261). It includes an EXE-specific Files picker and startup diagnostics. The previous device run recognized GOG 1.4.0.525 and initialized D3D, then stopped at `LeaveCriticalSection` with access at `0x28` before presenting a frame. Install the new artifact to retest file selection and capture the caller address if the fault repeats.
+The latest packaged private IPA is [run #48687387261](https://github.com/realLesiedd/fnv_recomp_ps5/actions/runs/48687387261). Its device log recognizes GOG 1.4.0.525 and initializes D3D, then reports guest address `0x28` after `LeaveCriticalSection` returned at `0x00a01dd5`; the low-pointer guard did not fire, disproving the earlier invalid-lock-pointer hypothesis. No frame was presented. A v64 diagnostic build is being prepared to report the actual host fault PC and signal code.
 
 | Work item | Status | Evidence / tracking |
 |---|---|---|
@@ -45,7 +45,7 @@ The latest private IPA is [run #48687387261](https://github.com/realLesiedd/fnv_
 - [x] Compile/link generated game code into the opt-in iOS app and package an unsigned IPA in private macOS CI.
 - [x] Add separate executable and Data folder import controls to the game app; included in private run [#48683846111](https://github.com/realLesiedd/fnv_recomp_ps5/actions/runs/48683846111).
 - [x] Compile/package the EXE-specific picker and caller-address diagnostics in private run [#48687387261](https://github.com/realLesiedd/fnv_recomp_ps5/actions/runs/48687387261).
-- [ ] Retest startup with the new diagnostic; previous build stopped at `LeaveCriticalSection` before presenting any frames.
+- [ ] Build and install v64 diagnostics, then retest startup; current build faults after `LeaveCriticalSection` returns and before presenting any frames.
 - [ ] Verify actual D3D9-rendered frames through the Metal view.
 - [ ] Reach the New Vegas main menu on a physical iPhone and verify the menu options are visible.
 - Tracking: [#4 local ARM64 generation](https://github.com/realLesiedd/fnv_recomp_ios/issues/4), [#5 runtime/lifecycle](https://github.com/realLesiedd/fnv_recomp_ios/issues/5).
