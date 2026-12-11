@@ -2,7 +2,7 @@
 
 A dedicated iOS ARM64 port of the existing Fallout: New Vegas static recompilation project.
 
-**Current build:** the first private game IPA is available in [macOS Actions run #48679646489](https://github.com/realLesiedd/fnv_recomp_ps5/actions/runs/48679646489), artifact `FNV-iOS-Menu-Private` (19.1 MB; expires 2026-12-18). It compiles and links generated game code but lacks import controls in the game app, so it does not currently find the files imported by the separate smoke app on this user's phone. Import controls are being added to the game app before the next test build. The actual menu remains unverified.
+**Current build:** the latest private game IPA is in [macOS Actions run #48683846111](https://github.com/realLesiedd/fnv_recomp_ps5/actions/runs/48683846111), artifact `FNV-iOS-Menu-Private` (19.1 MB; expires 2026-12-18). It includes direct EXE and Data import buttons. The user confirmed Data import works, but tapping the `.exe` in Files does not select it. An EXE-specific picker fix is being built; the actual menu remains unverified.
 
 ## Project tracking
 
@@ -20,7 +20,7 @@ GitHub is the source of truth for all implementation work and project status.
 
 ## Latest build
 
-The latest source-only smoke IPA was built and uploaded in [GitHub Actions run #48682214383](https://github.com/realLesiedd/fnv_recomp_ios/actions/runs/48682214383), artifact `FNV-iOS-Smoke-IPA`. It validates the iOS bring-up/import app and does not contain generated game code. It includes:
+The latest source-only smoke IPA was built and uploaded in [GitHub Actions run #48683639667](https://github.com/realLesiedd/fnv_recomp_ios/actions/runs/48683639667), artifact `FNV-iOS-Smoke-IPA`. It validates the iOS bring-up/import app and does not contain generated game code. It includes:
 - Native UIKit/`CAMetalLayer` BGRA presentation test.
 - Production FNV guest-memory allocator smoke test.
 - Separate Files pickers for decrypted `FalloutNV.exe` and the game's `Data` folder.
@@ -28,11 +28,11 @@ The latest source-only smoke IPA was built and uploaded in [GitHub Actions run #
 
 The import flow, including staged replacement that attempts to restore the previous import if installation fails, compiled and packaged in [Actions run #48647884390](https://github.com/realLesiedd/fnv_recomp_ios/actions/runs/48647884390). Physical-device import and relaunch persistence are now confirmed; independent replacement behavior still needs testing.
 
-The user has now confirmed on a physical iPhone that their executable and `Data` folder import successfully and remain present after force-quitting and reopening the app. The app displayed the executable as 15.3 MB, two top-level Data items, and 5/5 platform checks passing. Independent replacement behavior remains unverified; see the [development log](docs/DEVELOPMENT_LOG.md).
+In the earlier source-only smoke app, the user confirmed the executable (15.3 MB) and `Data` folder (two top-level items) imported and persisted after relaunch, with 5/5 platform checks passing. That confirmation does not cover the separate game app. In the game app, Data import works but EXE selection remains blocked; see the [development log](docs/DEVELOPMENT_LOG.md).
 
 ## First game-menu milestone
 
-The target is the actual New Vegas main menu with its options visible. Local generation passed all 16 pinned fingerprints and produced 219 function source files (about 429 MB total). Compilation, linking, and packaging passed in private run #48679646489. Device startup and menu visibility still need testing. Generated code is staged only in the user's private repository; original game files remain local.
+The target is the actual New Vegas main menu with its options visible. Local generation passed all 16 pinned fingerprints and produced 219 function source files (about 429 MB total). Compilation, linking, and packaging passed in private runs #48679646489 and #48683846111. The latest IPA imports Data on the user's iPhone, but EXE selection is blocked in Files; a picker fix is in progress. Device startup and menu visibility still need testing. Generated code is staged only in the user's private repository; original game files remain local.
 
 ## Technical direction
 

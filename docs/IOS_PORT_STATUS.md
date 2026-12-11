@@ -17,16 +17,18 @@ Last updated: 2026-12-11
 - [x] Runtime bootstrap, game app source, and public source-safety checks compiled/packaged in source-only [GitHub Actions #48679047687](https://github.com/realLesiedd/fnv_recomp_ios/actions/runs/48679047687); the artifact contains no generated game code.
 - [x] Latest source-only documentation/build run [#48681669961](https://github.com/realLesiedd/fnv_recomp_ios/actions/runs/48681669961) passed safety checks, iOS compilation, IPA packaging, and upload; it contains no generated game code.
 - [x] Latest iOS target documentation/comment build [#48682214383](https://github.com/realLesiedd/fnv_recomp_ios/actions/runs/48682214383) passed all source-only checks and artifact upload; it contains no generated game code.
-- [x] User confirmed on a physical iPhone that the executable (15.3 MB) and `Data` folder (two top-level items) import successfully and remain present after force-quit/relaunch; the screenshot showed 5/5 platform checks passing.
+- [x] Latest source-only iOS build [#48683639667](https://github.com/realLesiedd/fnv_recomp_ios/actions/runs/48683639667) passed source safety, iOS ARM64 compilation, packaging, and upload; it contains no generated game code.
+- [x] In the earlier separate smoke app, the user confirmed the executable (15.3 MB) and `Data` folder (two top-level items) import successfully and remain present after force-quit/relaunch; the screenshot showed 5/5 platform checks passing. This does not verify game-app EXE import.
 - [x] Local GOG executable 1.4.0.525 passed all 16 pinned generation probes; 219 function source files were produced (about 429 MB total generated output).
-- [x] Generated game C compiled and linked with the runtime; unsigned `FNV-iOS-Menu-Private` IPA packaged in private [run #48679646489](https://github.com/realLesiedd/fnv_recomp_ps5/actions/runs/48679646489); artifact expires 2026-12-18.
-- [ ] Add direct EXE and Data folder import controls to the game app. The user confirmed the first IPA showed no import option and reported the files missing; fix is in progress.
+- [x] Generated game C compiled/linked, and the game app with direct import controls was packaged in private [run #48683846111](https://github.com/realLesiedd/fnv_recomp_ps5/actions/runs/48683846111); artifact expires 2026-12-18.
+- [x] User confirmed Data-folder import works in the game app on iPhone.
+- [ ] Fix EXE selection in the game app's Files picker; user reports tapping the file does nothing. An extension-specific picker change is pending private build and device retest.
 - [ ] Install and run the game app on iPhone; verify the actual menu options and on-screen FPS.
 - [ ] Verify independent replacement of the executable and Data imports.
 
 ## Build and app behavior
 
-The latest verified app exposes two separate Files import actions:
+The latest private game IPA exposes two separate Files import actions:
 1. Select a regular file named `FalloutNV.exe` (the user's decrypted executable).
 2. Select the game's `Data` folder.
 
@@ -34,7 +36,7 @@ Each is copied into the app's private container:
 - `Documents/GameInput/FalloutNV.exe`
 - `Documents/GameInput/Data/`
 
-The staged replacement update passed hosted iOS ARM64 compilation and IPA packaging in [Actions run #48647884390](https://github.com/realLesiedd/fnv_recomp_ios/actions/runs/48647884390). The user has confirmed successful executable and Data imports on a physical iPhone, including persistence after force-quit/relaunch. Independent replacement behavior remains to be tested. Source-only builds #48668718933, #48679047687 and #48680420489 passed; they contain no generated game code. The private game app compiled, linked, and packaged in #48679646489, but has not yet been run on device.
+The user confirms Data import works in the game app. In the latest device feedback, selecting the EXE in Files does nothing and the app continues to report it missing. The picker now requests an extension-specific EXE type; a private game build and device retest are pending. The earlier 15.3 MB import and persistence confirmation came from the separate smoke app, not this game app. The game app has not yet started the runtime or shown the main menu.
 
 ## Architecture
 
@@ -52,7 +54,7 @@ The audited upstream v63 generator supports PC executable 1.4.0.525 from the DRM
 
 ## Remaining milestones
 
-1. **Importer QA:** test both file imports, persistence, replacement, and useful validation on the physical iPhone. Track in [Issue #3](https://github.com/realLesiedd/fnv_recomp_ios/issues/3).
+1. **Importer QA:** fix and test EXE selection, then confirm game-app persistence and replacement on the physical iPhone. Track in [Issue #3](https://github.com/realLesiedd/fnv_recomp_ios/issues/3).
 2. **ARM64 generation:** generated C has compiled and linked in private CI. The original executable and Data folder remain local; generated code/artifacts stay private. Track in [Issue #4](https://github.com/realLesiedd/fnv_recomp_ios/issues/4).
 3. **Menu test:** install the private IPA on iPhone and verify actual menu options and the FPS counter; track runtime follow-up in [Issue #5](https://github.com/realLesiedd/fnv_recomp_ios/issues/5).
 4. **Playability:** touch/controller input, audio, suspend/resume, saves, renderer performance, and repeatable gameplay validation.

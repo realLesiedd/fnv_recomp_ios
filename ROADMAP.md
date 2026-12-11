@@ -2,27 +2,27 @@
 
 Last updated: 2026-12-11. This roadmap is maintained in GitHub alongside the code. Work is not marked complete until the relevant build or device test has actually passed.
 
-## Current milestone — Import-ready iOS bring-up app
+## Current milestone — Reach the actual New Vegas menu
 
-**Build produced.** The latest source-only unsigned iOS ARM64 smoke IPA built and uploaded in [Actions run #48682214383](https://github.com/realLesiedd/fnv_recomp_ios/actions/runs/48682214383). It compiles the source-only target, passes the source safety check, and does not include generated game code.
+**Latest source-only build passed.** The unsigned iOS ARM64 smoke IPA built and uploaded in [Actions run #48683639667](https://github.com/realLesiedd/fnv_recomp_ios/actions/runs/48683639667). It does not include generated game code.
 
-The first private game IPA linked successfully, but the user's iPhone screenshot showed that the game app could not see the imports from the separate smoke app and had no import buttons. Add executable and Data import controls directly to the game app, rebuild privately, then retest.
+The latest private IPA, [run #48683846111](https://github.com/realLesiedd/fnv_recomp_ps5/actions/runs/48683846111), has direct EXE and Data import buttons. The user confirmed Data import works on the iPhone, but tapping the EXE in Files does not select it. The EXE picker now requests an extension-specific type; compile/package privately and retest before attempting startup.
 
 | Work item | Status | Evidence / tracking |
 |---|---|---|
 | iOS ARM64 app target and packaging | Complete | [Actions run #48562332071](https://github.com/realLesiedd/fnv_recomp_ios/actions/runs/48562332071) |
 | Production guest-memory test | Passed on device (previous build) | [Development log](docs/DEVELOPMENT_LOG.md) |
 | Native Metal presentation test | Passed on device (previous build) | [Development log](docs/DEVELOPMENT_LOG.md) |
-| Separate executable / Data import UI | Built; both imports and persistence after relaunch confirmed by user on a physical iPhone | [Development log](docs/DEVELOPMENT_LOG.md), [Issue #3](https://github.com/realLesiedd/fnv_recomp_ios/issues/3) |
+| Separate executable / Data import UI | Data import works in latest game IPA; EXE selection in Files fails and picker fix is pending build/device retest | [Development log](docs/DEVELOPMENT_LOG.md), [Issue #3](https://github.com/realLesiedd/fnv_recomp_ios/issues/3) |
 | Stage replacement before install and preserve prior import on copy/install failure | Built in [Actions run #48647884390](https://github.com/realLesiedd/fnv_recomp_ios/actions/runs/48647884390); device test pending | [Issue #3](https://github.com/realLesiedd/fnv_recomp_ios/issues/3) |
-| Confirm local import persistence and replacement on device | Persistence passed; independent replacement behavior still pending | [Issue #3](https://github.com/realLesiedd/fnv_recomp_ios/issues/3) |
+| Confirm local import persistence and replacement on device | Smoke-app persistence passed; game-app EXE import and replacement remain pending | [Issue #3](https://github.com/realLesiedd/fnv_recomp_ios/issues/3) |
 
 ## Next milestones
 
 ### 1. Verify game-file imports on device
-- [x] Import executable separately; user screenshot shows 15.3 MB imported locally.
-- [x] Import the game's `Data` folder separately; user screenshot shows two top-level items imported locally.
-- [x] Confirm status display and persistence after relaunch.
+- [x] Import the game's `Data` folder in the game app; user confirms it works.
+- [ ] Select and import the supported GOG executable in the game app; current picker tap does not return a file.
+- [ ] Confirm game-app import persistence after relaunch.
 - [ ] Confirm independent replacement behavior.
 - [ ] Confirm the files remain in the app's private container.
 - Tracking: [#3 — Verify separate imports on a physical iPhone](https://github.com/realLesiedd/fnv_recomp_ios/issues/3).
@@ -42,7 +42,8 @@ The first private game IPA linked successfully, but the user's iPhone screenshot
 ### 3. Reach the actual game menu
 - [x] Add an iOS-safe runtime entry point, app-container paths, and worker-thread startup; compiled in public/private macOS builds.
 - [x] Compile/link generated game code into the opt-in iOS app and package an unsigned IPA in private macOS CI.
-- [ ] Add separate executable and Data folder import controls to the game app itself; the first private IPA did not expose these actions.
+- [x] Add separate executable and Data folder import controls to the game app; included in private run [#48683846111](https://github.com/realLesiedd/fnv_recomp_ps5/actions/runs/48683846111).
+- [ ] Confirm the EXE-specific picker fix builds and allows selecting the file from Files.
 - [ ] Start the runtime on iPhone and verify actual D3D9-rendered frames through the Metal view.
 - [ ] Reach the New Vegas main menu on a physical iPhone and verify the menu options are visible.
 - Tracking: [#4 local ARM64 generation](https://github.com/realLesiedd/fnv_recomp_ios/issues/4), [#5 runtime/lifecycle](https://github.com/realLesiedd/fnv_recomp_ios/issues/5).

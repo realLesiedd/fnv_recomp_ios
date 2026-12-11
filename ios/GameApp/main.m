@@ -149,10 +149,16 @@ static NSString *DocumentsPath(void) {
 
 - (void)importExecutable {
     _pendingImport = 1;
+    // Files does not consistently classify Windows .exe files as public.item.
+    // Give the picker an extension-backed dynamic type so the executable is
+    // selectable even when its provider has no registered EXE UTI.
+    UTType *exeType = [UTType typeWithFilenameExtension:@"exe" conformingToType:UTType.data];
+    NSArray<UTType *> *types = exeType ? @[exeType] : @[UTType.data];
     UIDocumentPickerViewController *picker = [[UIDocumentPickerViewController alloc]
-        initForOpeningContentTypes:@[[UTType typeWithIdentifier:@"public.item"]] asCopy:NO];
+        initForOpeningContentTypes:types asCopy:YES];
     picker.delegate = self;
     picker.allowsMultipleSelection = NO;
+    picker.shouldShowFileExtensions = YES;
     [self presentViewController:picker animated:YES completion:nil];
 }
 

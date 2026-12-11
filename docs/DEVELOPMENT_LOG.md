@@ -11,20 +11,25 @@
 - Local generation completed successfully after all 16 pinned fingerprint probes passed.
 - Public source-only compile, safety checks, IPA packaging, and artifact upload passed in [Actions run #48679047687](https://github.com/realLesiedd/fnv_recomp_ios/actions/runs/48679047687). This build deliberately contains no generated game code.
 - Private macOS run [#48679646489](https://github.com/realLesiedd/fnv_recomp_ps5/actions/runs/48679646489) first failed at link because embedded asset symbols (`g_assets`, `g_nassets`) and `CGRectZero` were missing. After adding asset embedding and replacing the CGRect reference, attempt 2 succeeded: generated code compiled, `FNVRecompGame` linked, and unsigned IPA `FNV-iOS-Menu-Private` (19.1 MB) uploaded. Artifact expires 2026-12-18.
-- The IPA has not yet been installed/run on a physical iPhone. The actual main menu, FPS display, and gameplay remain unverified.
-- Next: download/sign/install the private IPA on the iPhone, then inspect whether the main menu and FPS display appear.
+- The first linked IPA did not provide in-app file import. A later private build with import controls was installed: the user confirms Data import works, but selecting the EXE in Files currently does nothing. The new EXE picker change and actual menu/FPS display remain unverified.
+- No actual main menu or gameplay has been confirmed.
 
 ## 2026-12-11 — Add imports to the game app
 
 **Finding**
 - The user installed the first private game IPA and sent a screenshot showing the game screen with `Import supported GOG EXE and Data first`, but no controls to import those files. The separate smoke app's sandbox did not supply the game app's inputs on the device.
 
-**Change in progress**
+**Change**
 - Added separate in-app pickers for the supported `FalloutNV.exe` and the game `Data` folder, local staged replacement with rollback, non-empty folder validation, and background copying so large Data imports do not block the interface.
-- The new private build must compile, package, and then be installed/tested on the iPhone before recording the import fix as verified.
+- Private run [#48683846111](https://github.com/realLesiedd/fnv_recomp_ps5/actions/runs/48683846111) compiled and packaged this app. The user confirms its Data import works. Their screenshot shows the EXE picker open, and they report that tapping an EXE does nothing; the game still reports the EXE missing.
+
+**Follow-up in progress**
+- Changed the executable picker to request a dynamic Uniform Type Identifier for the `.exe` extension (with a generic binary-data fallback), and to import a local copy from Files. This addresses providers that do not classify Windows executables as `public.item`.
+- The public source-only CI does not compile the private `FNVRecompGame` target. A private game build and another physical-device selection test are required.
+- No game runtime startup, menu, FPS, or gameplay is verified.
 
 **GitHub tracking**
-- The implementation and status are being added to public PR #2 without generated sources. Private CI build artifacts will stay in the private repository.
+- The source fix and status will be recorded on public PR #2 without generated sources. Private CI build artifacts remain in the private repository.
 
 This is the chronological engineering record for the iOS port. Entries state what changed, why, how it was tested, and what remains unverified. The Git commit history is the definitive source for exact diffs.
 
