@@ -2,7 +2,7 @@
 
 A dedicated iOS ARM64 port of the existing Fallout: New Vegas static recompilation project.
 
-**Current build:** an unsigned private game IPA is now available in [macOS Actions run #48679646489](https://github.com/realLesiedd/fnv_recomp_ps5/actions/runs/48679646489), artifact `FNV-iOS-Menu-Private` (19.1 MB; expires 2026-12-18). It compiles and links generated game code with the iOS runtime/app, but has not been installed or run on an iPhone. The actual menu remains unverified. The latest public IPA is still the source-only import/bring-up app.
+**Current build:** the first private game IPA is available in [macOS Actions run #48679646489](https://github.com/realLesiedd/fnv_recomp_ps5/actions/runs/48679646489), artifact `FNV-iOS-Menu-Private` (19.1 MB; expires 2026-12-18). It compiles and links generated game code but lacks import controls in the game app, so it does not currently find the files imported by the separate smoke app on this user's phone. Import controls are being added to the game app before the next test build. The actual menu remains unverified.
 
 ## Project tracking
 

@@ -20,6 +20,7 @@ Last updated: 2026-12-11
 - [x] User confirmed on a physical iPhone that the executable (15.3 MB) and `Data` folder (two top-level items) import successfully and remain present after force-quit/relaunch; the screenshot showed 5/5 platform checks passing.
 - [x] Local GOG executable 1.4.0.525 passed all 16 pinned generation probes; 219 function source files were produced (about 429 MB total generated output).
 - [x] Generated game C compiled and linked with the runtime; unsigned `FNV-iOS-Menu-Private` IPA packaged in private [run #48679646489](https://github.com/realLesiedd/fnv_recomp_ps5/actions/runs/48679646489); artifact expires 2026-12-18.
+- [ ] Add direct EXE and Data folder import controls to the game app. The user confirmed the first IPA showed no import option and reported the files missing; fix is in progress.
 - [ ] Install and run the game app on iPhone; verify the actual menu options and on-screen FPS.
 - [ ] Verify independent replacement of the executable and Data imports.
 

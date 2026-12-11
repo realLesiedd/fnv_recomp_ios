@@ -14,6 +14,15 @@
 - The IPA has not yet been installed/run on a physical iPhone. The actual main menu, FPS display, and gameplay remain unverified.
 - Next: download/sign/install the private IPA on the iPhone, then inspect whether the main menu and FPS display appear.
 
+## 2026-12-11 — Add imports to the game app
+
+**Finding**
+- The user installed the first private game IPA and sent a screenshot showing the game screen with `Import supported GOG EXE and Data first`, but no controls to import those files. The separate smoke app's sandbox did not supply the game app's inputs on the device.
+
+**Change in progress**
+- Added separate in-app pickers for the supported `FalloutNV.exe` and the game `Data` folder, local staged replacement with rollback, non-empty folder validation, and background copying so large Data imports do not block the interface.
+- The new private build must compile, package, and then be installed/tested on the iPhone before recording the import fix as verified.
+
 **GitHub tracking**
 - The implementation and status are being added to public PR #2 without generated sources. Private CI build artifacts will stay in the private repository.
 

@@ -6,6 +6,8 @@ Last updated: 2026-12-11. This roadmap is maintained in GitHub alongside the cod
 
 **Build produced.** The latest source-only unsigned iOS ARM64 smoke IPA built and uploaded in [Actions run #48682214383](https://github.com/realLesiedd/fnv_recomp_ios/actions/runs/48682214383). It compiles the source-only target, passes the source safety check, and does not include generated game code.
 
+The first private game IPA linked successfully, but the user's iPhone screenshot showed that the game app could not see the imports from the separate smoke app and had no import buttons. Add executable and Data import controls directly to the game app, rebuild privately, then retest.
+
 | Work item | Status | Evidence / tracking |
 |---|---|---|
 | iOS ARM64 app target and packaging | Complete | [Actions run #48562332071](https://github.com/realLesiedd/fnv_recomp_ios/actions/runs/48562332071) |
@@ -40,6 +42,7 @@ Last updated: 2026-12-11. This roadmap is maintained in GitHub alongside the cod
 ### 3. Reach the actual game menu
 - [x] Add an iOS-safe runtime entry point, app-container paths, and worker-thread startup; compiled in public/private macOS builds.
 - [x] Compile/link generated game code into the opt-in iOS app and package an unsigned IPA in private macOS CI.
+- [ ] Add separate executable and Data folder import controls to the game app itself; the first private IPA did not expose these actions.
 - [ ] Start the runtime on iPhone and verify actual D3D9-rendered frames through the Metal view.
 - [ ] Reach the New Vegas main menu on a physical iPhone and verify the menu options are visible.
 - Tracking: [#4 local ARM64 generation](https://github.com/realLesiedd/fnv_recomp_ios/issues/4), [#5 runtime/lifecycle](https://github.com/realLesiedd/fnv_recomp_ios/issues/5).

@@ -1,5 +1,7 @@
 #import <UIKit/UIKit.h>
 #import <QuartzCore/QuartzCore.h>
+#import <UniformTypeIdentifiers/UniformTypeIdentifiers.h>
+#import <Foundation/Foundation.h>
 #import <sys/stat.h>
 #import "FNVMetalView.h"
 #import "ios_runtime.h"
@@ -10,7 +12,7 @@ static NSString *DocumentsPath(void) {
     return NSSearchPathForDirectoriesInDomains(NSDocumentDirectory, NSUserDomainMask, YES).firstObject;
 }
 
-@interface FNVGameViewController : UIViewController
+@interface FNVGameViewController : UIViewController <UIDocumentPickerDelegate>
 @end
 
 @implementation FNVGameViewController {
@@ -19,6 +21,9 @@ static NSString *DocumentsPath(void) {
     UILabel *_statusLabel;
     UIButton *_startButton;
     UIButton *_stopButton;
+    UIButton *_importExeButton;
+    UIButton *_importDataButton;
+    NSInteger _pendingImport; // 1 = executable, 2 = Data folder
     CADisplayLink *_displayLink;
     NSUInteger _lastFrameCount;
     CFTimeInterval _lastFPSUpdate;
@@ -103,6 +108,21 @@ static NSString *DocumentsPath(void) {
         [_stopButton.heightAnchor constraintEqualToConstant:42]
     ]];
 
+    _importExeButton = [self button:@"Import FalloutNV.exe" action:@selector(importExecutable)];
+    _importDataButton = [self button:@"Import Data folder" action:@selector(importDataFolder)];
+    UIStackView *importButtons = [[UIStackView alloc] initWithArrangedSubviews:@[_importExeButton, _importDataButton]];
+    importButtons.translatesAutoresizingMaskIntoConstraints = NO;
+    importButtons.axis = UILayoutConstraintAxisHorizontal;
+    importButtons.distribution = UIStackViewDistributionFillEqually;
+    importButtons.spacing = 12;
+    [self.view addSubview:importButtons];
+    [NSLayoutConstraint activateConstraints:@[
+        [importButtons.leadingAnchor constraintEqualToAnchor:self.view.safeAreaLayoutGuide.leadingAnchor constant:20],
+        [importButtons.trailingAnchor constraintEqualToAnchor:self.view.safeAreaLayoutGuide.trailingAnchor constant:-20],
+        [importButtons.bottomAnchor constraintEqualToAnchor:self.view.safeAreaLayoutGuide.bottomAnchor constant:-12],
+        [importButtons.heightAnchor constraintEqualToConstant:44]
+    ]];
+
     [self refreshReadyState];
     _displayLink = [CADisplayLink displayLinkWithTarget:self selector:@selector(updateHUD:)];
     _displayLink.preferredFramesPerSecond = 2;
@@ -121,7 +141,120 @@ static NSString *DocumentsPath(void) {
     BOOL hasExe = stat(exe.fileSystemRepresentation, &st) == 0 && S_ISREG(st.st_mode) && st.st_size == 16084808;
     BOOL hasData = stat(data.fileSystemRepresentation, &st) == 0 && S_ISDIR(st.st_mode);
     _startButton.enabled = hasExe && hasData;
-    _statusLabel.text = hasExe && hasData ? @"Game files ready · local only" : @"Import supported GOG EXE and Data first";
+    if (hasExe && hasData) _statusLabel.text = @"Game files ready · local only";
+    else if (!hasExe && !hasData) _statusLabel.text = @"Import the GOG EXE and Data folder below";
+    else if (!hasExe) _statusLabel.text = @"EXE missing · import FalloutNV.exe below";
+    else _statusLabel.text = @"Data missing · import the Data folder below";
+}
+
+- (void)importExecutable {
+    _pendingImport = 1;
+    UIDocumentPickerViewController *picker = [[UIDocumentPickerViewController alloc]
+        initForOpeningContentTypes:@[[UTType typeWithIdentifier:@"public.item"]] asCopy:NO];
+    picker.delegate = self;
+    picker.allowsMultipleSelection = NO;
+    [self presentViewController:picker animated:YES completion:nil];
+}
+
+- (void)importDataFolder {
+    _pendingImport = 2;
+    UIDocumentPickerViewController *picker = [[UIDocumentPickerViewController alloc]
+        initForOpeningContentTypes:@[[UTType typeWithIdentifier:@"public.folder"]] asCopy:NO];
+    picker.delegate = self;
+    picker.allowsMultipleSelection = NO;
+    [self presentViewController:picker animated:YES completion:nil];
+}
+
+- (BOOL)installImportFromURL:(NSURL *)sourceURL atPath:(NSString *)destinationPath error:(NSError **)error {
+    NSFileManager *fm = NSFileManager.defaultManager;
+    NSString *parent = destinationPath.stringByDeletingLastPathComponent;
+    NSString *token = NSUUID.UUID.UUIDString;
+    NSString *stagedPath = [parent stringByAppendingPathComponent:[@".fnv-import-stage-" stringByAppendingString:token]];
+    NSString *backupPath = [parent stringByAppendingPathComponent:[@".fnv-import-backup-" stringByAppendingString:token]];
+    NSURL *stagedURL = [NSURL fileURLWithPath:stagedPath];
+    NSURL *destinationURL = [NSURL fileURLWithPath:destinationPath];
+
+    if (![fm copyItemAtURL:sourceURL toURL:stagedURL error:error]) return NO;
+    BOOL hadPrevious = [fm fileExistsAtPath:destinationPath];
+    if (hadPrevious && ![fm moveItemAtPath:destinationPath toPath:backupPath error:error]) {
+        [fm removeItemAtURL:stagedURL error:nil];
+        return NO;
+    }
+    NSError *installError = nil;
+    if (![fm moveItemAtURL:stagedURL toURL:destinationURL error:&installError]) {
+        NSError *restoreError = nil;
+        BOOL restored = !hadPrevious || [fm moveItemAtPath:backupPath toPath:destinationPath error:&restoreError];
+        [fm removeItemAtURL:stagedURL error:nil];
+        if (error) {
+            *error = restored ? installError : [NSError errorWithDomain:@"FNVImport" code:4 userInfo:@{
+                NSLocalizedDescriptionKey: [NSString stringWithFormat:@"Import failed (%@); the previous import could not be restored (%@) and remains at %@.", installError.localizedDescription, restoreError.localizedDescription, backupPath]
+            }];
+        }
+        return NO;
+    }
+    if (hadPrevious) [fm removeItemAtPath:backupPath error:nil];
+    return YES;
+}
+
+- (void)documentPickerWasCancelled:(UIDocumentPickerViewController *)controller {
+    (void)controller;
+    _pendingImport = 0;
+}
+
+- (void)documentPicker:(UIDocumentPickerViewController *)controller didPickDocumentsAtURLs:(NSArray<NSURL *> *)urls {
+    (void)controller;
+    NSURL *source = urls.firstObject;
+    NSInteger kind = _pendingImport;
+    _pendingImport = 0;
+    if (!source || kind == 0) return;
+
+    dispatch_async(dispatch_get_global_queue(QOS_CLASS_UTILITY, 0), ^{
+        BOOL scoped = [source startAccessingSecurityScopedResource];
+        NSFileCoordinator *coordinator = [[NSFileCoordinator alloc] initWithFilePresenter:nil];
+        __block NSError *copyError = nil;
+        __block BOOL copied = NO;
+        [coordinator coordinateReadingItemAtURL:source options:0 error:&copyError byAccessor:^(NSURL *readURL) {
+            NSFileManager *fm = NSFileManager.defaultManager;
+            BOOL isDirectory = NO;
+            BOOL exists = [fm fileExistsAtPath:readURL.path isDirectory:&isDirectory];
+            if (!copyError && kind == 1 && (!exists || isDirectory || ![[readURL.lastPathComponent lowercaseString] isEqualToString:@"falloutnv.exe"]))
+                copyError = [NSError errorWithDomain:@"FNVImport" code:1 userInfo:@{NSLocalizedDescriptionKey:@"Choose the decrypted FalloutNV.exe file, not a folder."}];
+            if (!copyError && kind == 1) {
+                NSDictionary *attributes = [fm attributesOfItemAtPath:readURL.path error:&copyError];
+                unsigned long long size = [attributes[NSFileSize] unsignedLongLongValue];
+                if (!copyError && size != 16084808ULL)
+                    copyError = [NSError errorWithDomain:@"FNVImport" code:2 userInfo:@{NSLocalizedDescriptionKey:@"Unsupported EXE. Select the DRM-free GOG FalloutNV.exe version 1.4.0.525 (16,084,808 bytes)."}];
+            }
+            if (!copyError && kind == 2 && (!exists || !isDirectory))
+                copyError = [NSError errorWithDomain:@"FNVImport" code:3 userInfo:@{NSLocalizedDescriptionKey:@"Choose the game's Data folder."}];
+            if (!copyError && kind == 2) {
+                NSArray *contents = [fm contentsOfDirectoryAtURL:readURL includingPropertiesForKeys:nil options:NSDirectoryEnumerationSkipsHiddenFiles error:&copyError];
+                if (!copyError && contents.count == 0)
+                    copyError = [NSError errorWithDomain:@"FNVImport" code:4 userInfo:@{NSLocalizedDescriptionKey:@"The selected Data folder is empty."}];
+            }
+            NSString *documents = DocumentsPath();
+            NSString *rootPath = [documents stringByAppendingPathComponent:@"GameInput"];
+            if (!copyError) [fm createDirectoryAtPath:rootPath withIntermediateDirectories:YES attributes:nil error:&copyError];
+            NSString *destinationPath = [rootPath stringByAppendingPathComponent:(kind == 1 ? @"FalloutNV.exe" : @"Data")];
+            if (!copyError) copied = [self installImportFromURL:readURL atPath:destinationPath error:&copyError];
+        }];
+        if (scoped) [source stopAccessingSecurityScopedResource];
+
+        dispatch_async(dispatch_get_main_queue(), ^{
+            if (!copied || copyError) {
+                NSString *message = copyError.localizedDescription ?: @"The selected item could not be copied.";
+                UIAlertController *alert = [UIAlertController alertControllerWithTitle:@"Import failed" message:message preferredStyle:UIAlertControllerStyleAlert];
+                [alert addAction:[UIAlertAction actionWithTitle:@"OK" style:UIAlertActionStyleDefault handler:nil]];
+                [self presentViewController:alert animated:YES completion:nil];
+                return;
+            }
+            [self refreshReadyState];
+            NSString *message = kind == 1 ? @"FalloutNV.exe was copied into this app's private storage." : @"The Data folder was copied into this app's private storage.";
+            UIAlertController *alert = [UIAlertController alertControllerWithTitle:@"Import complete" message:message preferredStyle:UIAlertControllerStyleAlert];
+            [alert addAction:[UIAlertAction actionWithTitle:@"OK" style:UIAlertActionStyleDefault handler:nil]];
+            [self presentViewController:alert animated:YES completion:nil];
+        });
+    });
 }
 
 - (void)startGame {
@@ -140,6 +273,8 @@ static NSString *DocumentsPath(void) {
     }
     _startButton.hidden = YES;
     _stopButton.hidden = NO;
+    _importExeButton.hidden = YES;
+    _importDataButton.hidden = YES;
     _statusLabel.text = @"Starting runtime…";
 }
 
@@ -164,6 +299,8 @@ static NSString *DocumentsPath(void) {
         _statusLabel.text = [NSString stringWithFormat:@"Runtime stopped (%d) · see GameUser/fnv.log", fnv_ios_runtime_exit_code()];
         _stopButton.hidden = YES;
         _startButton.hidden = NO;
+        _importExeButton.hidden = NO;
+        _importDataButton.hidden = NO;
         _startButton.enabled = NO; // the runtime is intentionally one-shot per app launch
     }
 }

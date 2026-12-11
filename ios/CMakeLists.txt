@@ -178,6 +178,7 @@ if(FNV_BUILD_LOCAL_GAME_APP)
         ${FFMPEG_AVUTIL_LIBRARY}
         "-framework UIKit"
         "-framework Foundation"
+        "-framework UniformTypeIdentifiers"
         "-framework Metal"
         "-framework QuartzCore"
     )
