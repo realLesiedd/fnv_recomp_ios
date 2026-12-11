@@ -8,6 +8,7 @@ All notable project changes are recorded here. Entries distinguish code/build mi
 - Local generation passed all 16 pinned executable probes and produced 219 function source files (about 429 MB total). Generated code remains outside the public repository.
 - Added an opt-in iOS game app target with a worker-thread runtime bootstrap, app-container paths, touch-to-Return input, and an on-screen presentation FPS counter. Compilation with generated code and physical-device startup have not yet been verified; no gameplay or menu claim is made.
 - With the user's explicit authorization, the generated sources may be staged only in their private repository for private macOS CI. The original executable and Data folder remain local.
+- The updated public source-only iOS build passed safety checks, runtime/app compilation, IPA packaging, and artifact upload in [Actions run #48679047687](https://github.com/realLesiedd/fnv_recomp_ios/actions/runs/48679047687). This IPA contains no generated game code.
 
 ### Project status
 - Added a local-only generation command that checks pinned upstream/metadata revisions and supported executable size, validates required metadata and dependencies, stages output, and preserves the old output unless replacement is explicitly requested. A successful game-code generation remains unverified and generated sources are not linked into the iOS app.

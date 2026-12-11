@@ -9,6 +9,7 @@
 
 **Verification and remaining gates**
 - Local generation completed successfully after all 16 pinned fingerprint probes passed.
+- Public source-only compile, safety checks, IPA packaging, and artifact upload passed in [Actions run #48679047687](https://github.com/realLesiedd/fnv_recomp_ios/actions/runs/48679047687). This build deliberately contains no generated game code.
 - The new app target and generated ARM64 sources have not yet compiled or linked together. No IPA containing game code has been built or run, and the actual game menu and gameplay remain unverified.
 - Next: stage only generated sources in the private repository, build the game target on macOS CI, fix build errors, then install on the iPhone and inspect the main menu/FPS.
 

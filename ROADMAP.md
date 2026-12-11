@@ -4,7 +4,7 @@ Last updated: 2026-12-11. This roadmap is maintained in GitHub alongside the cod
 
 ## Current milestone — Import-ready iOS bring-up app
 
-**Build produced.** The latest source-only unsigned iOS ARM64 smoke IPA built and uploaded in [Actions run #48668718933](https://github.com/realLesiedd/fnv_recomp_ios/actions/runs/48668718933). It does not include generated game code.
+**Build produced.** The latest source-only unsigned iOS ARM64 smoke IPA built and uploaded in [Actions run #48679047687](https://github.com/realLesiedd/fnv_recomp_ios/actions/runs/48679047687). It compiles the new runtime bootstrap, passes the source safety check, and does not include generated game code.
 
 | Work item | Status | Evidence / tracking |
 |---|---|---|
@@ -31,7 +31,7 @@ Last updated: 2026-12-11. This roadmap is maintained in GitHub alongside the cod
 - [x] Add an opt-in local iOS CMake object target for generated game C; the default/hosted build leaves it disabled.
 - [x] Run the command with the supported local executable and pinned checkouts; all 16 of 16 fingerprint probes passed and 219 function files were generated (about 429 MB total output).
 - [x] Keep the original executable and Data folder local. Under the user's explicit exception, generated code may be sent only to a private repository and private hosted macOS CI; it must never enter this public repository or its CI.
-- [ ] Compile the generated C sources for iOS ARM64 through the opt-in game app target in private CI.
+- [ ] Compile the generated C sources for iOS ARM64 through the opt-in game app target in private CI. Public source-only runtime/app compile passed in [run #48679047687](https://github.com/realLesiedd/fnv_recomp_ios/actions/runs/48679047687).
 - [ ] Link the generated objects into the actual iOS game app and package an IPA.
 - [ ] Document validation, storage size, progress, cancellation, and recovery.
 - Note: upstream estimates about 370 MB of generated C and about 20 CPU-minutes to compile on its Linux development setup; no Apple Silicon/iPhone timing is available. The generated source has not yet compiled or linked in the iOS app.
