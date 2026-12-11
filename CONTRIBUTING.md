@@ -27,8 +27,9 @@ GitHub is the source of truth for the FNV iOS port. All code, fixes, build confi
 Never commit, attach to GitHub issues, upload to CI, or share:
 - Original or decrypted `FalloutNV.exe`.
 - The game's `Data/` folder or its archives/assets.
-- Generated `gen/` C files or generated memory image.
 - User saves, profile/configuration data, Apple signing certificates, or provisioning profiles.
+
+Generated `gen/` C files and generated memory images must never enter this public repository, its CI, or public issue/PR artifacts. Under the user's explicit authorization, generated sources and compiled game artifacts may be committed/uploaded only to their private `fnv_recomp_ps5` repository and private Actions artifacts. This does not permit uploading the original executable, Data, saves, profiles, or credentials.
 
 The iOS app may import the user's own files into its private app container. This repository must contain only code that reads/processes those files locally, not copies of the files themselves.
 

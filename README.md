@@ -2,7 +2,7 @@
 
 A dedicated iOS ARM64 port of the existing Fallout: New Vegas static recompilation project.
 
-**Current build:** the source tree now has an opt-in iOS game app target with a worker-thread runtime bootstrap, Metal presentation, touch-to-Return input, and an FPS display. This target has not yet been compiled with generated code or run on an iPhone; the latest IPA remains the source-only import/bring-up app.
+**Current build:** an unsigned private game IPA is now available in [macOS Actions run #48679646489](https://github.com/realLesiedd/fnv_recomp_ps5/actions/runs/48679646489), artifact `FNV-iOS-Menu-Private` (19.1 MB; expires 2026-12-18). It compiles and links generated game code with the iOS runtime/app, but has not been installed or run on an iPhone. The actual menu remains unverified. The latest public IPA is still the source-only import/bring-up app.
 
 ## Project tracking
 
@@ -32,7 +32,7 @@ The user has now confirmed on a physical iPhone that their executable and `Data`
 
 ## First game-menu milestone
 
-The target is the actual New Vegas main menu with its options visible. Local generation from the supported GOG 1.4.0.525 executable passed all 16 pinned fingerprints and produced 219 function source files (about 429 MB total generated output). Compilation, linking, and device startup remain unverified. The user's explicit exception authorizes private hosted macOS CI for this generated output; it will be staged only in the user's private upstream repository, never this public repository. Original game files remain local.
+The target is the actual New Vegas main menu with its options visible. Local generation passed all 16 pinned fingerprints and produced 219 function source files (about 429 MB total). Compilation, linking, and packaging passed in private run #48679646489. Device startup and menu visibility still need testing. Generated code is staged only in the user's private repository; original game files remain local.
 
 ## Technical direction
 
@@ -42,4 +42,4 @@ The local generator audit found that upstream requires a DRM-free GOG `FalloutNV
 
 ## Protected game inputs
 
-The user's legally owned executable, Data folder, saves, generated `gen/` output, and signing credentials must remain local. Never commit or upload them to this repository, GitHub Issues, hosted CI, or build artifacts. See [CONTRIBUTING.md](CONTRIBUTING.md).
+The user's executable and Data folder, saves, and signing credentials remain local. Under the user's explicit exception, generated `gen/` output and game build artifacts may be stored only in their private recompilation repository and private CI artifacts. Never place them in this public repository, its CI, or public issues. See [CONTRIBUTING.md](CONTRIBUTING.md).

@@ -16,7 +16,7 @@ The iOS tree contains a dedicated CMake target, iOS presets, an Info.plist, a UI
 
 Lessons for FNV:
 - Make iOS a first-class CMake target rather than reuse the desktop executable target unchanged.
-- Keep generated game code separate from public source and compile it locally from the owner's game executable.
+- Keep generation local and generated game code separate from public source; the user has authorized a private repository/private CI build path for generated code.
 - Treat the app bundle, frameworks, signing, file import, and IPA packaging as part of the port.
 - Build a probe app first, but label it honestly; a probe is not a playable game.
 - Do not assume Vulkan availability proves an existing desktop Vulkan renderer is compatible with iOS.
@@ -31,7 +31,7 @@ Lessons for FNV:
 - Audit every dependency and platform-specific call in the actual pinned source tree.
 - Use UIKit and native Metal where desktop SDL assumptions do not apply.
 - Test on a macOS runner with the iPhoneOS SDK; a Linux cross-build is not proof of an iOS app.
-- Keep game inputs and generated output out of public CI and repository history.
+- Keep original game inputs out of CI and keep generated output out of public CI/repository history.
 
 ### LASRecomp
 
@@ -67,20 +67,19 @@ The upstream generator snapshot was inspected at commit [`6f718f9`](https://gith
 - The generator is `tools/recomp.py`, with `pefile` and `capstone==5.0.3` on Python 3.10 or newer. Invocation: `python3 tools/recomp.py --exe <game>/FalloutNV.exe --units <fnv_decomp>/build/units.json --image-check <fnv_decomp>/build/image_check.json --out <local-gen-dir>`.
 - It writes `funcs_*.c`, `table.c`, and `image.c`; upstream estimates about 370 MB of generated C and roughly 90 seconds for generation on its documented development machine. Those figures are not iPhone or Apple Silicon measurements. Its Linux build guide reports about 20 CPU-minutes to compile the generated files.
 
-  The iOS checkout does not vendor `tools/recomp.py` or `fnv_decomp` metadata. `tools/generate_game_local.py` invokes pinned checkouts, validates inputs and output safety, and stages generated files in the ignored repository-root `gen/` (or a user-selected path outside the repository). On 2026-12-11 the user's local GOG executable passed all 16 probes and generated 219 function source files. Under the user's explicit authorization, this generated tree may be staged only in their private upstream repository and private macOS CI; the original executable and Data stay local, and the public iOS repository/CI stays code-free. The iOS CMake defaults to the source-only smoke app; an opt-in game target compiles and links the generated C. Compilation and runtime remain unverified. A Steam executable transfer cannot satisfy the generator's executable requirement; this is independent of whether the Steam `Data/` folder can be used.
+  The iOS checkout does not vendor `tools/recomp.py` or `fnv_decomp` metadata. `tools/generate_game_local.py` invokes pinned checkouts, validates inputs and output safety, and stages generated files in ignored `gen/` (or a user-selected path outside the repository). On 2026-12-11 the user's local GOG executable passed all 16 probes and generated 219 function source files. Under the user's explicit authorization, this generated tree is staged only in their private upstream repository/private macOS CI; the original executable and Data stay local, and the public iOS repository/CI stays code-free. The iOS CMake defaults to the source-only smoke app; the opt-in game target compiled and linked in private run #48679646489. Runtime behavior and the menu remain unverified. A Steam executable transfer cannot satisfy the generator's executable requirement; this is independent of whether the Steam `Data/` folder can be used.
 
 ## FNV iOS implementation progress
 
 The new native platform library in ios/platform_ios.m implements the rt/platform.h display contract using UIKit and CAMetalLayer. Its plat_present() receives the same BGRA frame format produced by the existing D3D9 software-renderer present path, uploads that frame to a Metal texture, and presents it through the layer.
 
-The current smoke app exercises this platform boundary with a synthetic BGRA test frame. This proves compilation and provides a physical-device test for Metal presentation; it does not yet show a frame rendered by FNV's D3D9 software renderer.
+The smoke app exercises this platform boundary with a synthetic BGRA test frame. That physical-device test does not show an FNV-rendered frame. A private game IPA with the generated code linked is available, but the user has not yet run it on iPhone.
 
 The app also links the production rt/mem.c allocator. The previous version was run on a physical iPhone with iOS 27.0.1 and passed the four then-current memory, thread, and sandbox checks. The Metal-enabled IPA awaits the corresponding physical-device run.
 
 ## Recommended next steps
 
-1. Verify the five-check Metal-enabled IPA on a physical iPhone, including the framebuffer preview.
-2. Add the iOS app entry point and link the owner's locally generated game code to the FNV runtime, leaving the executable, Data folder, generated gen/ output, and saves local.
-3. Complete lifecycle/suspend-resume, file import, touch controls, controller support, and audio.
-4. Benchmark the software renderer. If performance is inadequate, add a native Metal D3D9 backend; investigate DXVK/MoltenVK only if the Metal software-present route is not sufficient.
-5. Verify a repeatable in-game scene on a physical iPhone before calling it playable.
+1. Install the private unsigned game IPA on the user's iPhone and verify whether the New Vegas menu and FPS display appear.
+2. Complete lifecycle/suspend-resume, touch controls, controller support, and audio.
+3. Benchmark the software renderer. If performance is inadequate, add a native Metal D3D9 backend; investigate DXVK/MoltenVK only if the Metal software-present route is not sufficient.
+4. Verify a repeatable in-game scene on a physical iPhone before calling it playable.

@@ -31,22 +31,21 @@ Last updated: 2026-12-11. This roadmap is maintained in GitHub alongside the cod
 - [x] Add an opt-in local iOS CMake object target for generated game C; the default/hosted build leaves it disabled.
 - [x] Run the command with the supported local executable and pinned checkouts; all 16 of 16 fingerprint probes passed and 219 function files were generated (about 429 MB total output).
 - [x] Keep the original executable and Data folder local. Under the user's explicit exception, generated code may be sent only to a private repository and private hosted macOS CI; it must never enter this public repository or its CI.
-- [ ] Compile the generated C sources for iOS ARM64 through the opt-in game app target in private CI. Public source-only runtime/app compile passed in [run #48679047687](https://github.com/realLesiedd/fnv_recomp_ios/actions/runs/48679047687).
-- [x] Compile generated C sources: first private run completed compilation and exposed two final link issues (assets and CGRect); fixes added, rerun pending.
-- [ ] Link the generated objects into the actual iOS game app and package an IPA.
+- [x] Compile generated C for iOS ARM64 through the opt-in target in private run [#48679646489](https://github.com/realLesiedd/fnv_recomp_ps5/actions/runs/48679646489).
+- [x] Link generated code with the runtime and package the unsigned game IPA `FNV-iOS-Menu-Private` in private run [#48679646489](https://github.com/realLesiedd/fnv_recomp_ps5/actions/runs/48679646489); artifact expires 2026-12-18.
 - [ ] Document validation, storage size, progress, cancellation, and recovery.
-- Note: upstream estimates about 370 MB of generated C and about 20 CPU-minutes to compile on its Linux development setup; no Apple Silicon/iPhone timing is available. The generated source has not yet compiled or linked in the iOS app.
+- Note: upstream estimates about 370 MB of generated C and about 20 CPU-minutes to compile on Linux; generated C compiled and linked in private macOS CI, but no iPhone runtime test is complete.
 - Tracking: [#4 — Local game-code generation workflow](https://github.com/realLesiedd/fnv_recomp_ios/issues/4).
 
 ### 3. Reach the actual game menu
-- [x] Add an iOS-safe runtime entry point and configure game/user paths in the app container (source added; build validation pending).
-- [ ] Compile and link generated game code into an opt-in app target using private macOS CI.
-- [ ] Start the runtime on a worker thread and present actual D3D9 software-rendered frames through the existing Metal view (source added; build/device validation pending).
+- [x] Add an iOS-safe runtime entry point, app-container paths, and worker-thread startup; compiled in public/private macOS builds.
+- [x] Compile/link generated game code into the opt-in iOS app and package an unsigned IPA in private macOS CI.
+- [ ] Start the runtime on iPhone and verify actual D3D9-rendered frames through the Metal view.
 - [ ] Reach the New Vegas main menu on a physical iPhone and verify the menu options are visible.
 - Tracking: [#4 local ARM64 generation](https://github.com/realLesiedd/fnv_recomp_ios/issues/4), [#5 runtime/lifecycle](https://github.com/realLesiedd/fnv_recomp_ios/issues/5).
 
 ### 4. Runtime lifecycle and playability
-- [x] Add an iOS-safe runtime start/stop entry point, app-container paths, a worker thread, a touch-to-Return bridge, and an FPS counter (implementation added; compile/device validation pending).
+- [x] Add and compile the iOS runtime start/stop entry point, app-container paths, worker thread, touch-to-Return bridge, and FPS counter; device behavior is pending.
 - [ ] Feed actual D3D9 software-renderer BGRA frames to `plat_present()` and confirm menu options on a physical iPhone.
 - [ ] Implement app pause/resume and verify orderly shutdown on device.
 - Tracking: [#5 — Connect runtime entry point to iOS lifecycle](https://github.com/realLesiedd/fnv_recomp_ios/issues/5).
@@ -60,7 +59,7 @@ Last updated: 2026-12-11. This roadmap is maintained in GitHub alongside the cod
 
 ### 5. Distribution
 - [ ] Establish signing with the user's own Apple development identity.
-- [ ] Produce a signed installable test build.
+- [ ] Install the private unsigned IPA on the iPhone and verify that the actual New Vegas main menu options appear.
 - [ ] Keep original game inputs, saves, and signing credentials local. Generated code/build artifacts may be stored only in the user's private repository and private CI artifacts under the explicit exception; never place them in this public repository/CI.
 
 ## Project rules

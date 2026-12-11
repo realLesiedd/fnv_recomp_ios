@@ -6,13 +6,15 @@ All notable project changes are recorded here. Entries distinguish code/build mi
 
 ### In progress — 2026-12-11
 - Local generation passed all 16 pinned executable probes and produced 219 function source files (about 429 MB total). Generated code remains outside the public repository.
-- Added an opt-in iOS game app target with a worker-thread runtime bootstrap, app-container paths, touch-to-Return input, and an on-screen presentation FPS counter. Compilation with generated code and physical-device startup have not yet been verified; no gameplay or menu claim is made.
+- Added an opt-in iOS game app target with a worker-thread runtime bootstrap, app-container paths, touch-to-Return input, and an on-screen presentation FPS counter. Generated-code compilation/linking passed in private CI; physical-device startup and the actual menu remain unverified.
 - With the user's explicit authorization, the generated sources may be staged only in their private repository for private macOS CI. The original executable and Data folder remain local.
 - The updated public source-only iOS build passed safety checks, runtime/app compilation, IPA packaging, and artifact upload in [Actions run #48679047687](https://github.com/realLesiedd/fnv_recomp_ios/actions/runs/48679047687). This IPA contains no generated game code.
-- The first private generated-code compile completed and identified missing embedded asset definitions and a UIKit CGRect link reference. The next source update adds upstream asset embedding to the game app target and uses a literal CGRect initializer; private build rerun is pending.
+- After adding the embedded assets and CGRect link fix, public source-only run [#48680420489](https://github.com/realLesiedd/fnv_recomp_ios/actions/runs/48680420489) also passed; its artifact contains no generated game code.
+- The first private generated-code link exposed missing embedded asset definitions and a UIKit CGRect reference; added upstream asset embedding and replaced the CGRect constant.
+- Private macOS run [#48679646489](https://github.com/realLesiedd/fnv_recomp_ps5/actions/runs/48679646489) then compiled and linked the generated game app and packaged unsigned artifact `FNV-iOS-Menu-Private` (19.1 MB; expires 2026-12-18). Physical iPhone startup and the main menu remain unverified.
 
 ### Project status
-- Added a local-only generation command that checks pinned upstream/metadata revisions and supported executable size, validates required metadata and dependencies, stages output, and preserves the old output unless replacement is explicitly requested. A successful game-code generation remains unverified and generated sources are not linked into the iOS app.
+- Added a local generation command that checks pinned upstream/metadata revisions and supported executable size, validates required metadata and dependencies, stages output, and preserves the old output unless replacement is explicitly requested. The supported executable passed all 16 probes; generated sources compile/link in private CI.
 - Added an opt-in iOS ARM64 CMake object target for local generated game sources; hosted CI keeps it disabled.
 - Audited the runtime lifecycle boundary and recorded the worker-thread, event-pump, presentation handoff, and cooperative-shutdown work still needed before starting guest code from UIKit.
 - Audited upstream local code-generation prerequisites and recorded the Steam executable limitation, required GOG executable version and `fnv_decomp` metadata, host dependencies, and output-size estimate.

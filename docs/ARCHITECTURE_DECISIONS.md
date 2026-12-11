@@ -12,7 +12,7 @@ FNV's game logic is generated as C source and compiled at build time. The iOS ta
 - The source generator and generated code must be part of the local build workflow.
 - No runtime x86 CPU JIT is required for the translated game functions.
 - The original executable remains a private local input to generation and runtime initialization where required.
-- Generated `gen/` files must remain local and must not be committed or uploaded to hosted CI.
+- Generate `gen/` locally. Under the user's explicit authorization, generated sources may be stored only in their private recompilation repository and private macOS CI; never include them in this public repository or its CI.
 
 ## ADR-002 — Prefer the D3D9 software-renderer output into native Metal as the first graphics route
 
@@ -28,15 +28,15 @@ The existing D3D9 front end contains a CPU software rasterizer. Its BGRA present
 
 ## ADR-003 — Keep user-owned game files and generated output local
 
-**Status:** Accepted; non-negotiable
+**Status:** Accepted, with a user-authorized private-CI exception for generated code
 
-The decrypted `FalloutNV.exe`, game `Data/`, saves, generated `gen/` output, and signing credentials must remain on the user's device or personal computer.
+The decrypted `FalloutNV.exe`, game `Data/`, saves, and signing credentials remain on the user's device or personal computer. On 2026-12-11 the user explicitly authorized generated `gen/` output and compiled game artifacts in their private `fnv_recomp_ps5` repository and private macOS CI so a Windows-only user can receive an iOS build.
 
 **Consequences**
 - The app copies imports into its private sandbox.
-- Hosted CI uses source-only/synthetic test inputs.
-- Never add proprietary game files to Git commits, issues, pull requests, workflow artifacts, or logs.
-- Local generation/build steps must be user-controlled and clearly documented.
+- Public hosted CI uses source-only/synthetic inputs. Private game-code CI is limited to the user's private repository and artifacts.
+- Never add the original EXE, Data, saves, signing material, or credentials to GitHub or CI.
+- Generated sources and game artifacts must never enter the public repository, public CI, public issues, or public artifacts.
 
 ## ADR-004 — Keep executable and Data imports separate
 

@@ -10,9 +10,9 @@
 **Verification and remaining gates**
 - Local generation completed successfully after all 16 pinned fingerprint probes passed.
 - Public source-only compile, safety checks, IPA packaging, and artifact upload passed in [Actions run #48679047687](https://github.com/realLesiedd/fnv_recomp_ios/actions/runs/48679047687). This build deliberately contains no generated game code.
-- First private macOS build [run #48679646489](https://github.com/realLesiedd/fnv_recomp_ps5/actions/runs/48679646489) compiled the generated sources and runtime, then failed at link due to missing embedded asset symbols (`g_assets`, `g_nassets`) and `CGRectZero`. Added asset embedding and replaced the CGRect reference; the private link/build must be rerun.
-- The new app target and generated ARM64 sources have not yet compiled or linked together. No IPA containing game code has been built or run, and the actual game menu and gameplay remain unverified.
-- Next: stage only generated sources in the private repository, build the game target on macOS CI, fix build errors, then install on the iPhone and inspect the main menu/FPS.
+- Private macOS run [#48679646489](https://github.com/realLesiedd/fnv_recomp_ps5/actions/runs/48679646489) first failed at link because embedded asset symbols (`g_assets`, `g_nassets`) and `CGRectZero` were missing. After adding asset embedding and replacing the CGRect reference, attempt 2 succeeded: generated code compiled, `FNVRecompGame` linked, and unsigned IPA `FNV-iOS-Menu-Private` (19.1 MB) uploaded. Artifact expires 2026-12-18.
+- The IPA has not yet been installed/run on a physical iPhone. The actual main menu, FPS display, and gameplay remain unverified.
+- Next: download/sign/install the private IPA on the iPhone, then inspect whether the main menu and FPS display appear.
 
 **GitHub tracking**
 - The implementation and status are being added to public PR #2 without generated sources. Private CI build artifacts will stay in the private repository.
@@ -128,7 +128,7 @@ This is the chronological engineering record for the iOS port. Entries state wha
 - Active implementation PR: [#2](https://github.com/realLesiedd/fnv_recomp_ios/pull/2).
 
 **Ongoing rule**
-Every future source, build, fix, and test change must have a GitHub commit, with changelog/development-log/roadmap updates where applicable. Hosted CI must never receive proprietary game inputs or generated code.
+Every future source, build, fix, and test change must have a GitHub commit, with changelog/development-log/roadmap updates where applicable. Original proprietary game inputs stay local. Generated sources and builds may be handled only in the user's private repository/private CI under the explicit exception; they must never enter this public repository or its CI.
 
 ## 2026-12-10 — GitHub project tracking established
 
@@ -145,7 +145,7 @@ Every future source, build, fix, and test change must have a GitHub commit, with
 - Latest importer IPA build remains [Actions run #48562332071](https://github.com/realLesiedd/fnv_recomp_ios/actions/runs/48562332071).
 
 **Ongoing rule**
-Every future source, build, fix, and test change must have a GitHub commit, with corresponding changelog/development-log/roadmap updates where applicable. Hosted CI must never receive proprietary game inputs or generated code.
+Every future source, build, fix, and test change must have a GitHub commit, with corresponding changelog/development-log/roadmap updates where applicable. Original proprietary game inputs stay local. Generated sources and builds may be handled only in the user's private repository/private CI under the explicit exception; they must never enter this public repository or its CI.
 
 ## 2026-12-10 — Separate local game-file import
 
