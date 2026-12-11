@@ -98,8 +98,9 @@ void rt_fatal(Ctx *c, const char *fmt, ...) {
       const char *tn = c->r[k] >= THUNK_BASE ? rt_thunk_name(c->r[k]) : NULL;
       if (tn) fprintf(stderr, "    register %d holds the address of %s\n", k, tn);
     }
-    { const char *la = g_last_api[c->thread_index & (MAXTHR - 1)]; /* per-thread slot: a thread-local here cost a lookup on every API call */
-      fprintf(stderr, "    last API called on this thread: %s\n", la ? la : "(none)"); }
+    { int ti = c->thread_index & (MAXTHR - 1);
+      const char *la = g_last_api[ti]; /* per-thread slot: a thread-local here cost a lookup on every API call */
+      fprintf(stderr, "    last API called on this thread: %s (return address %08x)\n", la ? la : "(none)", g_last_ret[ti]); }
   }
   fprintf(stderr, "    host backtrace (f_XXXXXXXX = guest function at that address; rt_fatal is at %p):\n", (void *)&rt_fatal);
   dump_backtrace();

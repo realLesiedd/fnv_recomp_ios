@@ -11,7 +11,7 @@
 - Local generation completed successfully after all 16 pinned fingerprint probes passed.
 - Public source-only compile, safety checks, IPA packaging, and artifact upload passed in [Actions run #48679047687](https://github.com/realLesiedd/fnv_recomp_ios/actions/runs/48679047687). This build deliberately contains no generated game code.
 - Private macOS run [#48679646489](https://github.com/realLesiedd/fnv_recomp_ps5/actions/runs/48679646489) first failed at link because embedded asset symbols (`g_assets`, `g_nassets`) and `CGRectZero` were missing. After adding asset embedding and replacing the CGRect reference, attempt 2 succeeded: generated code compiled, `FNVRecompGame` linked, and unsigned IPA `FNV-iOS-Menu-Private` (19.1 MB) uploaded. Artifact expires 2026-12-18.
-- The first linked IPA did not provide in-app file import. A later private build with import controls was installed: the user confirms Data import works, but selecting the EXE in Files currently does nothing. The new EXE picker change and actual menu/FPS display remain unverified.
+- The first linked IPA did not provide in-app file import. A later private build with import controls was installed. The user confirms Data import works and manually imported the supported GOG EXE; it was recognized, but runtime startup crashed before rendering a frame.
 - No actual main menu or gameplay has been confirmed.
 
 ## 2026-12-11 — Add imports to the game app
@@ -26,7 +26,20 @@
 **Follow-up in progress**
 - Changed the executable picker to request a dynamic Uniform Type Identifier for the `.exe` extension (with a generic binary-data fallback), and to import a local copy from Files. This addresses providers that do not classify Windows executables as `public.item`.
 - The public source-only CI does not compile the private `FNVRecompGame` target. A private game build and another physical-device selection test are required.
-- No game runtime startup, menu, FPS, or gameplay is verified.
+- Runtime startup was attempted, but no rendered frame, menu, FPS activity, or gameplay is verified.
+
+## 2026-12-11 — Diagnose first game-runtime startup
+
+**Device evidence**
+- The user manually imported the GOG `FalloutNV.exe` and supplied `GameUser/fnv.log` from the iPhone.
+- The runtime recognized GOG 1.4.0.525, bound 280 imports, mapped 87,340 recompiled functions, created its D3D9 device at 3840x2160, and reached creation of a face colour target.
+- It then faulted at guest address `0x28` while `LeaveCriticalSection` was the last API called; the runtime stopped with exit code 3 and presented zero frames. `k_LeaveCriticalSection` first reads the owner at `cs + 12`, so the lock argument is likely `0x1c`; the existing log does not include that argument or the guest call site.
+- `Fallout_default.ini` and `VeryHigh.ini` are also missing from the imported game root, but the runtime continued past those warnings. Their role in this crash is not established.
+
+**Diagnostic change in progress**
+- Added a guard for impossible low critical-section pointers and included the API return address in fatal logs, so the next private build should report the invalid pointer and guest caller rather than only the resulting access fault.
+- The EXE picker is also being changed to use an extension-specific Uniform Type Identifier and import a local copy.
+- Private compilation and a device retest are pending. No game frame or main menu is verified.
 
 **GitHub tracking**
 - The source fix and status will be recorded on public PR #2 without generated sources. Private CI build artifacts remain in the private repository.

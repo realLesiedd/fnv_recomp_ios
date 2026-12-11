@@ -180,6 +180,11 @@ API(k_TryEnterCriticalSection) {
 }
 API(k_LeaveCriticalSection) {
   u32 cs = ARG(0);
+  /* Windows keeps the first 64 KiB of a process address space unavailable to
+     applications. Catch a corrupt/null-derived pointer here so the log shows
+     the API call site instead of a later signal on one of the CS fields. */
+  if (cs < 0x10000u)
+    rt_fatal(c, "LeaveCriticalSection received invalid guest pointer %08x (caller %08x)", cs, M32(ESP));
   u32 owner = M32(cs + 12);
   HostCS *h = cs_get(cs);
   if (g_fast_cs) {

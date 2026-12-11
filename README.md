@@ -2,7 +2,7 @@
 
 A dedicated iOS ARM64 port of the existing Fallout: New Vegas static recompilation project.
 
-**Current build:** the latest private game IPA is in [macOS Actions run #48683846111](https://github.com/realLesiedd/fnv_recomp_ps5/actions/runs/48683846111), artifact `FNV-iOS-Menu-Private` (19.1 MB; expires 2026-12-18). It includes direct EXE and Data import buttons. The user confirmed Data import works, but tapping the `.exe` in Files does not select it. An EXE-specific picker fix is being built; the actual menu remains unverified.
+**Current build:** the latest successful private game IPA is in [macOS Actions run #48683846111](https://github.com/realLesiedd/fnv_recomp_ps5/actions/runs/48683846111), artifact `FNV-iOS-Menu-Private` (19.1 MB; expires 2026-12-18). It includes direct EXE and Data import buttons. The user manually imported the GOG EXE and the runtime recognized version 1.4.0.525, then stopped on an invalid `LeaveCriticalSection` pointer before producing a frame. A picker fix and better crash diagnostics are being built; the actual menu remains unverified.
 
 ## Project tracking
 
@@ -32,7 +32,7 @@ In the earlier source-only smoke app, the user confirmed the executable (15.3 MB
 
 ## First game-menu milestone
 
-The target is the actual New Vegas main menu with its options visible. Local generation passed all 16 pinned fingerprints and produced 219 function source files (about 429 MB total). Compilation, linking, and packaging passed in private runs #48679646489 and #48683846111. The latest IPA imports Data on the user's iPhone, but EXE selection is blocked in Files; a picker fix is in progress. Device startup and menu visibility still need testing. Generated code is staged only in the user's private repository; original game files remain local.
+The target is the actual New Vegas main menu with its options visible. Local generation passed all 16 pinned fingerprints and produced 219 function source files (about 429 MB total). Compilation, linking, and packaging passed in private runs #48679646489 and #48683846111. The device log confirms the GOG EXE was recognized and the game reached D3D device creation, then crashed in `LeaveCriticalSection` with a low guest pointer before presenting a frame. The caller-address diagnostic is in progress. Generated code remains only in the user's private repository; original game files remain local.
 
 ## Technical direction
 

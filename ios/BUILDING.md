@@ -37,7 +37,7 @@ The output is an unsigned IPA. Sign it with the user's own Apple development sig
 
 ## Current limitations
 
-The latest public IPA remains a bring-up/import build. The private game IPA has compiled and packaged and its Data import has been tested on device, but EXE selection currently fails. The runtime has not yet been started; no game-rendered frame, menu, or gameplay is verified. Touch-to-Return is only initial menu input; full touch controls, controller support, game audio, suspend/resume, and gameplay remain incomplete.
+The latest public IPA remains a bring-up/import build. The private game IPA has compiled and packaged and its Data import has been tested on device. The user manually imported the EXE and started the runtime; it recognized the supported version but stopped during critical-section cleanup before producing a frame. No menu or gameplay is verified. Touch-to-Return is only initial menu input; full touch controls, controller support, game audio, suspend/resume, and gameplay remain incomplete.
 
 The latest private game build is in [Actions run #48683846111](https://github.com/realLesiedd/fnv_recomp_ps5/actions/runs/48683846111). Open the run and download `FNV-iOS-Menu-Private` from its Artifacts section. The artifact is private and expires 2026-12-18; it is unsigned and must be installed through the user's signing/sideloading workflow. The user has confirmed Data import works in this game app; EXE selection currently fails, and an EXE-specific picker fix is pending its private build and device retest. The latest public source-only build is [run #48683639667](https://github.com/realLesiedd/fnv_recomp_ios/actions/runs/48683639667); it contains no generated game code.
 

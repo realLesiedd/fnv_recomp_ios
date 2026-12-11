@@ -23,7 +23,9 @@ Last updated: 2026-12-11
 - [x] Generated game C compiled/linked, and the game app with direct import controls was packaged in private [run #48683846111](https://github.com/realLesiedd/fnv_recomp_ps5/actions/runs/48683846111); artifact expires 2026-12-18.
 - [x] User confirmed Data-folder import works in the game app on iPhone.
 - [ ] Fix EXE selection in the game app's Files picker; user reports tapping the file does nothing. An extension-specific picker change is pending private build and device retest.
-- [ ] Install and run the game app on iPhone; verify the actual menu options and on-screen FPS.
+- [x] Manual EXE import and runtime startup tested: GOG 1.4.0.525 recognized, 87,340 functions mapped, D3D device created.
+- [ ] Resolve startup fault: `LeaveCriticalSection` received a low pointer (inferred `0x1c` from the access at `0x28`) and the runtime stopped with exit code 3 before any frame. Caller-address logging is being added.
+- [ ] Reach the actual menu options and verify on-screen FPS.
 - [ ] Verify independent replacement of the executable and Data imports.
 
 ## Build and app behavior
@@ -36,7 +38,7 @@ Each is copied into the app's private container:
 - `Documents/GameInput/FalloutNV.exe`
 - `Documents/GameInput/Data/`
 
-The user confirms Data import works in the game app. In the latest device feedback, selecting the EXE in Files does nothing and the app continues to report it missing. The picker now requests an extension-specific EXE type; a private game build and device retest are pending. The earlier 15.3 MB import and persistence confirmation came from the separate smoke app, not this game app. The game app has not yet started the runtime or shown the main menu.
+The user confirms Data import works in the game app. The user manually imported the supported GOG EXE and started the runtime. The log confirms the executable was recognized, 87,340 functions mapped, and D3D device creation reached; the app then faulted during `LeaveCriticalSection` with access address `0x28` before any frames. Because the handler reads the critical-section owner at `cs + 12`, the pointer is likely `0x1c`; the next build will log this argument and the guest caller directly. The extension-specific picker fix and runtime diagnostics are pending private build/device retest. The earlier 15.3 MB import and persistence confirmation came from the separate smoke app, not this game app. No main menu has been shown.
 
 ## Architecture
 
