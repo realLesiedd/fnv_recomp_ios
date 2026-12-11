@@ -26,7 +26,8 @@ Last updated: 2026-12-11
 - [x] v64 exact host-PC/signal-code diagnostics compiled and packaged with generated game code in private run [#48694978512](https://github.com/realLesiedd/fnv_recomp_ps5/actions/runs/48694978512); physical-device retest pending.
 - [x] Manual EXE import and runtime startup tested: GOG 1.4.0.525 recognized, 87,340 functions mapped, D3D device created.
 - [x] Build v64 fault diagnostics into the private game IPA; [run #48694978512](https://github.com/realLesiedd/fnv_recomp_ps5/actions/runs/48694978512) compiled/linked and packaged successfully.
-- [ ] Build v65 diagnostics that report the host API still active at fault time, then retest on device. The previous log does not establish whether its last API returned; no frame was presented.
+- [x] Build v65 diagnostics that report the host API still active at fault time; compiled and packaged in private [run #48790064048](https://github.com/realLesiedd/fnv_recomp_ps5/actions/runs/48790064048).
+- [ ] Retest v65 on device. The previous log does not establish whether its last API returned; no frame was presented.
 - [ ] Reach the actual menu options and verify on-screen FPS.
 - [ ] Verify independent replacement of the executable and Data imports.
 
