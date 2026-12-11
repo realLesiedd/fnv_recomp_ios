@@ -1,10 +1,10 @@
 # iOS port roadmap
 
-Last updated: 2026-12-10. This roadmap is maintained in GitHub alongside the code. Work is not marked complete until the relevant build or device test has actually passed.
+Last updated: 2026-12-11. This roadmap is maintained in GitHub alongside the code. Work is not marked complete until the relevant build or device test has actually passed.
 
 ## Current milestone — Import-ready iOS bring-up app
 
-**Build produced.** The latest source-only unsigned iOS ARM64 smoke IPA built and uploaded in [Actions run #48665816304](https://github.com/realLesiedd/fnv_recomp_ios/actions/runs/48665816304). It does not include generated game code.
+**Build produced.** The latest source-only unsigned iOS ARM64 smoke IPA built and uploaded in [Actions run #48668718933](https://github.com/realLesiedd/fnv_recomp_ios/actions/runs/48668718933). It does not include generated game code.
 
 | Work item | Status | Evidence / tracking |
 |---|---|---|
@@ -29,23 +29,27 @@ Last updated: 2026-12-10. This roadmap is maintained in GitHub alongside the cod
 - [x] Pin upstream generator and metadata snapshots; require PC executable 1.4.0.525 (DRM-free GOG), both `fnv_decomp` JSON inputs, Python 3.10+, `capstone==5.0.3`, and `pefile`. Steam's executable is encrypted and unsupported. [Audit](docs/IOS_RECOMP_RESEARCH.md#local-generator-audit-2026-12-10)
 - [x] Add a local generation command with input checks, fingerprint metadata validation, staging, and explicit replacement.
 - [x] Add an opt-in local iOS CMake object target for generated game C; the default/hosted build leaves it disabled.
-- [ ] Run the command with the supported local executable and pinned checkouts; confirm the upstream fingerprints pass and inspect generated output locally.
-- [x] Keep generation and ARM64 compilation on the user's own Mac so the game inputs and generated C stay together locally; no on-device generation is planned.
-- [ ] Compile the generated C sources for iOS ARM64 through the local CMake target without committing or uploading `gen/`.
-- [ ] Link the generated objects into the actual iOS game app after the runtime bootstrap is ready.
+- [x] Run the command with the supported local executable and pinned checkouts; all 16 of 16 fingerprint probes passed and 219 function files were generated (about 429 MB total output).
+- [x] Keep the original executable and Data folder local. Under the user's explicit exception, generated code may be sent only to a private repository and private hosted macOS CI; it must never enter this public repository or its CI.
+- [ ] Compile the generated C sources for iOS ARM64 through the opt-in game app target in private CI.
+- [ ] Link the generated objects into the actual iOS game app and package an IPA.
 - [ ] Document validation, storage size, progress, cancellation, and recovery.
-- Note: upstream estimates about 370 MB of generated C and about 20 CPU-minutes to compile on its Linux development setup; no Apple Silicon/iPhone timing is available. The iOS app still does not link or compile generated sources.
+- Note: upstream estimates about 370 MB of generated C and about 20 CPU-minutes to compile on its Linux development setup; no Apple Silicon/iPhone timing is available. The generated source has not yet compiled or linked in the iOS app.
 - Tracking: [#4 — Local game-code generation workflow](https://github.com/realLesiedd/fnv_recomp_ios/issues/4).
 
-### 3. Runtime bootstrap and actual rendering
-- [ ] Expose an iOS-safe runtime start/stop entry point rather than invoking desktop `main()` unchanged. Current audit: `rt/main.c` runs initialization/guest entry synchronously and `rt_exit()` terminates the process; iOS `plat_pump()` has no event handling yet.
-- [ ] Configure executable, game-data, save, settings, and log paths inside the app container.
-- [ ] Initialize runtime subsystems and guest threads in a controlled worker.
-- [ ] Hand input and Metal presentation safely between UIKit's main thread and the runtime worker, then feed an actual D3D9 software-renderer BGRA frame to `plat_present()`.
-- [ ] Implement app pause/resume and orderly shutdown.
+### 3. Reach the actual game menu
+- [x] Add an iOS-safe runtime entry point and configure game/user paths in the app container (source added; build validation pending).
+- [ ] Compile and link generated game code into an opt-in app target using private macOS CI.
+- [ ] Start the runtime on a worker thread and present actual D3D9 software-rendered frames through the existing Metal view (source added; build/device validation pending).
+- [ ] Reach the New Vegas main menu on a physical iPhone and verify the menu options are visible.
+- Tracking: [#4 local ARM64 generation](https://github.com/realLesiedd/fnv_recomp_ios/issues/4), [#5 runtime/lifecycle](https://github.com/realLesiedd/fnv_recomp_ios/issues/5).
+
+### 4. Runtime lifecycle and playability
+- [x] Add an iOS-safe runtime start/stop entry point, app-container paths, a worker thread, a touch-to-Return bridge, and an FPS counter (implementation added; compile/device validation pending).
+- [ ] Feed actual D3D9 software-renderer BGRA frames to `plat_present()` and confirm menu options on a physical iPhone.
+- [ ] Implement app pause/resume and verify orderly shutdown on device.
 - Tracking: [#5 — Connect runtime entry point to iOS lifecycle](https://github.com/realLesiedd/fnv_recomp_ios/issues/5).
 
-### 4. Playability and performance
 - [ ] Implement touch controls and map keyboard/mouse input.
 - [ ] Add controller support using the iOS game-controller APIs.
 - [ ] Implement audio output and route changes.
@@ -56,11 +60,11 @@ Last updated: 2026-12-10. This roadmap is maintained in GitHub alongside the cod
 ### 5. Distribution
 - [ ] Establish signing with the user's own Apple development identity.
 - [ ] Produce a signed installable test build.
-- [ ] Keep game inputs, generated code, saves, and signing credentials out of GitHub and hosted CI artifacts.
+- [ ] Keep original game inputs, saves, and signing credentials local. Generated code/build artifacts may be stored only in the user's private repository and private CI artifacts under the explicit exception; never place them in this public repository/CI.
 
 ## Project rules
 - Update this roadmap when work starts, changes status, or is blocked.
 - Record every change in [CHANGELOG.md](CHANGELOG.md) and [docs/DEVELOPMENT_LOG.md](docs/DEVELOPMENT_LOG.md).
 - Link implementation commits, CI runs, and GitHub issues where available.
 - Never mark a feature complete based only on code compiling if it needs physical-device validation.
-- The decrypted executable, Data folder, generated `gen/` output, saves, and signing credentials remain local to the user.
+- The decrypted executable, Data folder, saves, and signing credentials remain local to the user. Generated `gen/` output and game builds may be stored only in the user's private repository and private CI under the explicit exception; never put them in this public repository/CI.

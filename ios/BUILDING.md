@@ -37,13 +37,9 @@ The output is an unsigned IPA. Sign it with the user's own Apple development sig
 
 ## Current limitations
 
-This is still a bring-up/import build, not a playable game:
-- The app does not yet generate the translated `gen/` C sources on device.
-- It does not yet link the generated game image or start the FNV game runtime.
-- The Metal view is tested with a synthetic BGRA pattern, not an in-game frame.
-- Touch controls, controller support, game audio, suspend/resume, and game startup remain incomplete.
+The latest published IPA remains a bring-up/import build. The game target below has source for runtime startup and FPS reporting, but has not yet been compiled with generated code or run on a device. No menu or gameplay is verified. Touch-to-Return is only initial menu input; full touch controls, controller support, game audio, suspend/resume, and gameplay remain incomplete.
 
-The user's decrypted executable and Data folder are imported separately and kept in the app's private container. They are not sent to CI. Game-code generation and any build that includes generated game code must run locally on the user's own computer; do not upload proprietary inputs or generated game code to hosted CI.
+The original decrypted executable and Data folder stay local and are not sent to CI. The user explicitly authorized a narrow exception for generated game code: it may be placed in their private `fnv_recomp_ps5` repository and processed by private GitHub Actions/macOS CI there. Never place generated code or game artifacts in this public iOS repository or its CI. This exception does not cover the original executable, Data folder, saves, or credentials.
 
 ## Local game-code generation
 
@@ -62,13 +58,13 @@ git -C /path/to/fnv_decomp checkout 091be58e3187654bc499bb8827dd26da43e92f06
   --metadata /path/to/fnv_decomp
 ```
 
-The command checks Python/dependency versions, exact local checkout revisions and audited file hashes, executable name and size, JSON metadata shape, and the 12-fingerprint manifest. The upstream generator then verifies the executable fingerprints before writing. Its output is first staged beside the destination; failures or cancellation leave any current output in place. The default destination is repository-root `gen/`, which is gitignored. If it already exists, pass `--replace` to install a new tree after generation succeeds; the previous tree remains in an ignored `.gen.backup-*` folder until you remove it. If the process is forcibly terminated during the directory swap, inspect `.gen.backup-*` and restore it to `gen/` if needed. Do not put proprietary inputs or generated sources in a synced folder or upload them to CI.
+The command checks Python/dependency versions, exact local checkout revisions and audited file hashes, executable name and size, JSON metadata shape, and all 16 fingerprint manifest entries. The upstream generator then verifies the executable fingerprints before writing. Its output is first staged beside the destination; failures or cancellation leave any current output in place. The default destination is repository-root `gen/`, which is gitignored. If it already exists, pass `--replace` to install a new tree after generation succeeds; the previous tree remains in an ignored `.gen.backup-*` folder until you remove it. If the process is forcibly terminated during the directory swap, inspect `.gen.backup-*` and restore it to `gen/` if needed. Keep the original EXE and Data local. Generated C may be transferred only to the user's private repository and private CI under the authorization above.
 
-Allow about 370 MB for generated C and another 370 MB for staging; a replacement also preserves the old output until you inspect and remove it. Upstream reports about 20 CPU-minutes to compile on Linux. These are upstream estimates, not measurements for Apple Silicon. The current picker only stores the selected executable and Data folder; it does not establish compatibility or generate code. The iOS CMake target defaults to excluding `gen/`; the opt-in target below compiles generated sources locally but does not link them into the smoke app or start the runtime. Do not try to generate from the Steam executable transfer. See [the audit record](../docs/IOS_RECOMP_RESEARCH.md#local-generator-audit-2026-12-10).
+Upstream estimated about 370 MB for generated C and about 20 CPU-minutes to compile on Linux. The actual local run produced 219 function C files and 221 files total, about 429 MB. The original game inputs remain local. The iOS CMake target defaults to excluding `gen/`; the opt-in target compiles generated sources and the game app target links them. The supported GOG executable passed 16/16 fingerprints; do not try to generate from the Steam executable. See [the audit record](../docs/IOS_RECOMP_RESEARCH.md#local-generator-audit-2026-12-10).
 
 ### Compile generated sources for iOS ARM64
 
-After running the generator successfully on a Mac and building FFmpeg as above, configure a separate local build with the opt-in enabled, then build only the generated-code object target:
+After generation and building FFmpeg, configure a separate build with the opt-in enabled. Private macOS CI may use the generated tree under the user's authorization; keep it out of this public repository and its CI:
 
 ```sh
 cmake -S ios -B .build/ios-game-arm64 -G Ninja \
@@ -78,8 +74,16 @@ cmake -S ios -B .build/ios-game-arm64 -G Ninja \
   -DCMAKE_OSX_DEPLOYMENT_TARGET=16.0 \
   -DCMAKE_BUILD_TYPE=Release \
   -DFFMPEG_ROOT="$PWD/.build/ffmpeg-ios" \
-  -DFNV_COMPILE_GENERATED_GAME=ON
-cmake --build .build/ios-game-arm64 --target fnv_generated_ios --parallel 4
+  -DFNV_COMPILE_GENERATED_GAME=ON \
+  -DFNV_BUILD_LOCAL_GAME_APP=ON \
+  -DFNV_GENERATED_DIR=/path/to/private/gen
+cmake --build .build/ios-game-arm64 --target FNVRecompGame --parallel 4
 ```
 
-This compiles the local `funcs_*.c`, `table.c`, and `image.c` files to ARM64 objects in the local build directory. It does not yet link those objects into an IPA. Hosted CI leaves `FNV_COMPILE_GENERATED_GAME` off and never receives `gen/`.
+This compiles the `funcs_*.c`, `table.c`, and `image.c` files for ARM64, links the runtime and game app, and produces `FNVRecompGame.app`. To package it, pass the app and IPA names to the shared packager:
+
+```sh
+bash tools/package_ios_smoke.sh .build/ios-game-arm64 .build/ios-dist FNVRecompGame FNV-iOS-Menu
+```
+
+The output is unsigned and requires the user's normal signing/installation workflow. Source-only CI keeps both game options off.

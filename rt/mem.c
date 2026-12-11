@@ -18,6 +18,15 @@ static u32 g_owner[NGRAN];  /* 0 = free, else base address of the reservation (+
 static u32 g_rsize[NGRAN];  /* reservation size, stored at the base granule */
 static u32 g_vm_hint = 0x02000000u;
 
+static void mem_fatal_exit(int code) {
+#if defined(FNV_IOS) && defined(FNV_IOS_GAME_RUNTIME)
+  extern void rt_exit(int code) __attribute__((noreturn));
+  rt_exit(code);
+#else
+  exit(code);
+#endif
+}
+
 u8 *g_guest_mem;
 #ifndef MAP_NORESERVE
 #define MAP_NORESERVE 0
@@ -39,7 +48,7 @@ static void commit(u32 a, u32 n) {
   struct ps5_shm *sh = &g_shm[a / 0x10000u];
   void *view = NULL;
   if (ps5_shm_create(n, sh) || ps5_shm_map(sh, 0, n, HP(a), PS5_SHM_READ | PS5_SHM_WRITE, PS5_SHM_FIXED, &view) || view != HP(a)) {
-    fprintf(stderr, "guest memory: out of direct memory (%u KiB at %08x)\n", n >> 10, a); exit(2);
+    fprintf(stderr, "guest memory: out of direct memory (%u KiB at %08x)\n", n >> 10, a); mem_fatal_exit(2);
   }
   memset(view, 0, n); /* Windows hands out zeroed pages */
 }
@@ -55,7 +64,7 @@ static void *reserve_window(void) {
 }
 #else
 static void commit(u32 a, u32 n) {
-  if (mprotect(HP(a), n, PROT_READ | PROT_WRITE)) { perror("mprotect (commit guest memory)"); exit(2); }
+  if (mprotect(HP(a), n, PROT_READ | PROT_WRITE)) { perror("mprotect (commit guest memory)"); mem_fatal_exit(2); }
 }
 static void *reserve_window(void) {
   void *p = mmap(NULL, 0x100000000ull, PROT_NONE, MAP_PRIVATE | MAP_ANONYMOUS | MAP_NORESERVE, -1, 0);
@@ -75,7 +84,7 @@ static void fresh(u32 a, u32 n, int prot) {
 
 void mem_init(void) {
   void *p = reserve_window();
-  if (!p) { perror("reserving the 4 GiB guest window"); exit(2); }
+  if (!p) { perror("reserving the 4 GiB guest window"); mem_fatal_exit(2); }
   g_guest_mem = p;
   commit(IMAGE_BASE, (g_image_size + GRAN - 1) & ~(GRAN - 1));
   g_guest_backed += (g_image_size + GRAN - 1) & ~(GRAN - 1);

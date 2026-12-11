@@ -1,5 +1,20 @@
 # Development log
 
+## 2026-12-11 — Local game-code generation and iOS runtime bootstrap
+
+**Change**
+- Validated the user's local GOG `FalloutNV.exe` 1.4.0.525 against the pinned generator metadata: all 16/16 image probes matched. Generation produced 86,608 seeds, 87,340 functions, 3,733,143 instructions, 119 unsupported instruction sites, and 219 function source files (221 generated files, about 429 MB total). The generated tree is outside this public repository.
+- Added an opt-in `FNVRecompGame` iOS app target, a worker-thread runtime entry point, app-container game/user paths and runtime log, cooperative stop signaling, touch-to-Return input, and a display FPS counter.
+- The user's explicit exception permits generated sources in their private `fnv_recomp_ps5` repository and private hosted macOS CI. The public `fnv_recomp_ios` repository and CI remain generated-code-free; the original executable and Data folder remain local.
+
+**Verification and remaining gates**
+- Local generation completed successfully after all 16 pinned fingerprint probes passed.
+- The new app target and generated ARM64 sources have not yet compiled or linked together. No IPA containing game code has been built or run, and the actual game menu and gameplay remain unverified.
+- Next: stage only generated sources in the private repository, build the game target on macOS CI, fix build errors, then install on the iPhone and inspect the main menu/FPS.
+
+**GitHub tracking**
+- The implementation and status are being added to public PR #2 without generated sources. Private CI build artifacts will stay in the private repository.
+
 This is the chronological engineering record for the iOS port. Entries state what changed, why, how it was tested, and what remains unverified. The Git commit history is the definitive source for exact diffs.
 
 ## 2026-12-10 — Confirm separate game-file imports and persistence on physical iPhone
@@ -19,7 +34,7 @@ This is the chronological engineering record for the iOS port. Entries state wha
 
 **Change**
 - Added `tools/generate_game_local.py`, which calls the audited upstream generator and `fnv_decomp` checkouts at pinned revisions without downloading or vendoring either repository.
-- The command checks Python/dependency versions, both exact checkout revisions and the audited blob hashes for the generator and metadata files, the supported executable's name/size, JSON metadata, and the 12-probe manifest. The upstream generator performs the actual executable fingerprint checks.
+- The command checks Python/dependency versions, both exact checkout revisions and the audited blob hashes for the generator and metadata files, the supported executable's name/size, JSON metadata, and the 16-probe manifest. The upstream generator requires at least 12 matching probes.
 - Generation writes to a staging directory and only replaces existing output after successful generation when the user passes `--replace`. Default output is the ignored repository-root `gen/`; custom output within the repository is refused. Replacement preserves the prior generated tree as an ignored backup.
 - Added ignore and CI source-safety rules for interrupted staging/backup directories. Documented the local Mac invocation, storage estimates, cancellation/recovery behavior, and remaining integration gap.
 - Added opt-in `fnv_generated_ios` object compilation in the iOS CMake project. It validates that generated function/table/image sources exist and compiles them as ARM64 objects; it is disabled for hosted CI and does not link them into the smoke app.

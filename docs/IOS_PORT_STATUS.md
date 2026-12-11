@@ -1,6 +1,6 @@
 # iOS port status
 
-Last updated: 2026-12-10
+Last updated: 2026-12-11
 
 ## Current verified build
 
@@ -13,8 +13,11 @@ Last updated: 2026-12-10
 - [x] Separate picker UI for decrypted `FalloutNV.exe` and game `Data` folder is included in the latest successful IPA.
 - [x] Latest importer build packaged and uploaded successfully: [GitHub Actions #48562332071](https://github.com/realLesiedd/fnv_recomp_ios/actions/runs/48562332071).
 - [x] Staged replacement implementation compiled and packaged in [GitHub Actions #48647884390](https://github.com/realLesiedd/fnv_recomp_ios/actions/runs/48647884390).
-- [x] Latest source-only iOS ARM64 smoke IPA built and uploaded in [GitHub Actions #48665816304](https://github.com/realLesiedd/fnv_recomp_ios/actions/runs/48665816304); it does not include generated game code.
+- [x] Latest source-only iOS ARM64 smoke IPA, including executable-size validation, built and uploaded in [GitHub Actions #48668718933](https://github.com/realLesiedd/fnv_recomp_ios/actions/runs/48668718933); it does not include generated game code.
 - [x] User confirmed on a physical iPhone that the executable (15.3 MB) and `Data` folder (two top-level items) import successfully and remain present after force-quit/relaunch; the screenshot showed 5/5 platform checks passing.
+- [x] Local GOG executable 1.4.0.525 passed all 16 pinned generation probes; 219 function source files were produced (about 429 MB total generated output).
+- [ ] Compile/link generated game sources and the new opt-in game app target in private macOS CI.
+- [ ] Install and run the game app on iPhone; verify the actual menu options and on-screen FPS.
 - [ ] Verify independent replacement of the executable and Data imports.
 
 ## Build and app behavior
@@ -27,7 +30,7 @@ Each is copied into the app's private container:
 - `Documents/GameInput/FalloutNV.exe`
 - `Documents/GameInput/Data/`
 
-The staged replacement update passed hosted iOS ARM64 compilation and IPA packaging in [Actions run #48647884390](https://github.com/realLesiedd/fnv_recomp_ios/actions/runs/48647884390). The user has confirmed successful executable and Data imports on a physical iPhone, including persistence after force-quit/relaunch. Independent replacement behavior remains to be tested. The latest executable size-validation source update's IPA build is pending. The importer stores inputs only; it does not yet run the generator or game.
+The staged replacement update passed hosted iOS ARM64 compilation and IPA packaging in [Actions run #48647884390](https://github.com/realLesiedd/fnv_recomp_ios/actions/runs/48647884390). The user has confirmed successful executable and Data imports on a physical iPhone, including persistence after force-quit/relaunch. Independent replacement behavior remains to be tested. The executable size-validation source update passed hosted iOS ARM64 compilation and IPA packaging in [Actions run #48668718933](https://github.com/realLesiedd/fnv_recomp_ios/actions/runs/48668718933). The importer stores inputs only; it does not yet run the generator or game.
 
 ## Architecture
 

@@ -3,7 +3,9 @@ set -euo pipefail
 
 BUILD_DIR="${1:?usage: package_ios_smoke.sh <build-dir> <output-dir>}"
 OUT_DIR="${2:?usage: package_ios_smoke.sh <build-dir> <output-dir>}"
-APP="$BUILD_DIR/FNVRecompSmoke.app"
+APP_NAME="${3:-FNVRecompSmoke}"
+IPA_NAME="${4:-FNV-iOS-Smoke}"
+APP="$BUILD_DIR/$APP_NAME.app"
 PAYLOAD="$OUT_DIR/Payload"
 
 if [[ ! -d "$APP" ]]; then
@@ -13,9 +15,9 @@ fi
 
 rm -rf "$OUT_DIR"
 mkdir -p "$PAYLOAD"
-ditto "$APP" "$PAYLOAD/FNVRecompSmoke.app"
+ditto "$APP" "$PAYLOAD/$APP_NAME.app"
 (
     cd "$OUT_DIR"
-    /usr/bin/zip -qry FNV-iOS-Smoke.ipa Payload
+    /usr/bin/zip -qry "$IPA_NAME.ipa" Payload
 )
-echo "Created $OUT_DIR/FNV-iOS-Smoke.ipa"
+echo "Created $OUT_DIR/$IPA_NAME.ipa"

@@ -1,6 +1,9 @@
 /* API registry, handle table and the virtual filesystem shared by the Win32 layer. */
 #define _GNU_SOURCE
 #include "rt.h"
+#ifdef FNV_IOS
+#include "ios_runtime.h"
+#endif
 #include <string.h>
 #include <ctype.h>
 #include <strings.h>
@@ -271,6 +274,9 @@ void rt_exit(int code) {
 #ifdef __PROSPERO__
   ps5_close_app();
   exit(code); /* only if the system did not close the app; _exit's direct syscall is refused (SIGSYS) */
+#elif defined(FNV_IOS)
+  fnv_ios_runtime_mark_exited(code);
+  pthread_exit((void *)(intptr_t)code);
 #else
   _exit(code);
 #endif

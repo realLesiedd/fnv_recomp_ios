@@ -1,6 +1,9 @@
 /* Loader and core runtime: guest address space, image mapping, dispatch, threads. */
 #define _GNU_SOURCE
 #include "rt.h"
+#ifdef FNV_IOS
+#include "ios_runtime.h"
+#endif
 #include <stdarg.h>
 #include <string.h>
 #include <sys/mman.h>
@@ -108,7 +111,7 @@ void rt_fatal(Ctx *c, const char *fmt, ...) {
   signal(SIGILL, SIG_DFL); signal(SIGSEGV, SIG_DFL); signal(SIGBUS, SIG_DFL); signal(SIGFPE, SIG_DFL);
   __builtin_trap();
 #endif
-  _exit(3);
+  rt_exit(3);
 }
 
 /* ---- thunks ---------------------------------------------------------------- */
@@ -408,7 +411,7 @@ static void map_image(const char *exe) {
   int fd = open(exe, O_RDONLY);
   if (fd < 0) {
     rt_log("cannot open %s: the game folder needs FalloutNV.exe (1.4.0.525, the DRM-free GOG executable)", exe);
-    perror(exe); exit(2);
+    perror(exe); rt_exit(2);
   }
   struct stat st;
   fstat(fd, &st);
@@ -423,7 +426,7 @@ static void map_image(const char *exe) {
     if (s->raw_off + n > (u64)st.st_size) {
       rt_log("%s is not the executable this build needs (it is too short): use FalloutNV.exe 1.4.0.525, the DRM-free "
              "GOG executable", exe);
-      exit(2);
+      rt_exit(2);
     }
     memcpy(HP(s->va), file + s->raw_off, n);
     if (!strcmp(s->name, ".text")) text = fnv1a64(file + s->raw_off, n, 0xcbf29ce484222325ull);
@@ -433,7 +436,7 @@ static void map_image(const char *exe) {
   if (text != EXE_TEXT_FNV) {
     rt_log("FalloutNV.exe does not match: its code differs from the 1.4.0.525 DRM-free (GOG) executable this build "
            "was made from. Steam's executable is encrypted and other versions differ; neither can run. Stopping.");
-    exit(2);
+    rt_exit(2);
   }
   if (data != EXE_DATA_FNV) rt_log("FalloutNV.exe: the code matches 1.4.0.525, but its data differs from the expected "
                                    "executable; continuing, report problems with this log");
@@ -739,7 +742,7 @@ void rt_heartbeat_start(void) {
   pthread_attr_destroy(&at);
 }
 
-int main(int argc, char **argv) {
+static int fnv_runtime_main(int argc, char **argv) {
   const char *exe = getenv("FNV_EXE");
   const char *game = getenv("FNV_GAME_DIR");
   if (getenv("FNV_TRACE")) g_trace = atoi(getenv("FNV_TRACE"));
@@ -760,6 +763,12 @@ int main(int argc, char **argv) {
   if (!user) user = "user";
   mkdir(user, 0755);
   rt_realpath(user, g_user_dir, sizeof g_user_dir);
+#ifdef FNV_IOS
+  char log_path[1200];
+  snprintf(log_path, sizeof log_path, "%s/fnv.log", g_user_dir);
+  if (!freopen(log_path, "w", stderr)) perror("game log");
+  setvbuf(stderr, NULL, _IOLBF, 0);
+#endif
 
   rt_log("fnv_recomp %s", FNV_RELEASE);
 #ifdef __PROSPERO__
@@ -818,3 +827,64 @@ int main(int argc, char **argv) {
   rt_log("entry point returned %u", r);
   return (int)r;
 }
+
+#ifdef FNV_IOS
+static pthread_mutex_t g_ios_runtime_lock = PTHREAD_MUTEX_INITIALIZER;
+static pthread_t g_ios_runtime_thread;
+static volatile int g_ios_runtime_status;
+static volatile int g_ios_runtime_code;
+
+void fnv_ios_runtime_mark_exited(int code) {
+  __atomic_store_n(&g_ios_runtime_code, code, __ATOMIC_RELEASE);
+  __atomic_store_n(&g_ios_runtime_status, FNV_IOS_RUNTIME_STOPPED, __ATOMIC_RELEASE);
+}
+
+static void *fnv_ios_runtime_worker(void *unused) {
+  (void)unused;
+  char *argv[] = {"FalloutNV.exe", NULL};
+  int code = fnv_runtime_main(1, argv);
+  fnv_ios_runtime_mark_exited(code);
+  return (void *)(intptr_t)code;
+}
+
+int fnv_ios_runtime_start(const char *game_dir, const char *user_dir) {
+  if (!game_dir || !*game_dir || !user_dir || !*user_dir) return EINVAL;
+  pthread_mutex_lock(&g_ios_runtime_lock);
+  if (__atomic_load_n(&g_ios_runtime_status, __ATOMIC_ACQUIRE) != FNV_IOS_RUNTIME_IDLE) {
+    pthread_mutex_unlock(&g_ios_runtime_lock);
+    return EALREADY;
+  }
+  if (setenv("FNV_GAME_DIR", game_dir, 1) || setenv("FNV_USER_DIR", user_dir, 1)) {
+    int error = errno ? errno : EINVAL;
+    pthread_mutex_unlock(&g_ios_runtime_lock);
+    return error;
+  }
+  extern void fnv_ios_platform_reset_quit(void);
+  fnv_ios_platform_reset_quit();
+  __atomic_store_n(&g_ios_runtime_code, 0, __ATOMIC_RELEASE);
+  __atomic_store_n(&g_ios_runtime_status, FNV_IOS_RUNTIME_RUNNING, __ATOMIC_RELEASE);
+  pthread_attr_t attr;
+  int error = pthread_attr_init(&attr);
+  if (!error) {
+    error = pthread_attr_setstacksize(&attr, 8u * 1024u * 1024u);
+    if (!error) error = pthread_create(&g_ios_runtime_thread, &attr, fnv_ios_runtime_worker, NULL);
+    pthread_attr_destroy(&attr);
+  }
+  if (error) __atomic_store_n(&g_ios_runtime_status, FNV_IOS_RUNTIME_IDLE, __ATOMIC_RELEASE);
+  else pthread_detach(g_ios_runtime_thread);
+  pthread_mutex_unlock(&g_ios_runtime_lock);
+  return error;
+}
+
+int fnv_ios_runtime_state(void) {
+  return __atomic_load_n(&g_ios_runtime_status, __ATOMIC_ACQUIRE);
+}
+
+int fnv_ios_runtime_exit_code(void) {
+  return __atomic_load_n(&g_ios_runtime_code, __ATOMIC_ACQUIRE);
+}
+#else
+int main(int argc, char **argv) {
+  return fnv_runtime_main(argc, argv);
+}
+#endif

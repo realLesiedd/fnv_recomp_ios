@@ -9,7 +9,6 @@ game data, generator source, or metadata.
 from __future__ import annotations
 
 import argparse
-import hashlib
 import importlib.metadata
 import json
 import os
@@ -26,7 +25,7 @@ GENERATOR_BLOB_SHA = "a82aa18b0e6c7f6442c445c46c514b0a8dc9651a"
 UNITS_BLOB_SHA = "19d0beca63a0f8307f61712dad90eb165773a5c0"
 IMAGE_CHECK_BLOB_SHA = "6e609dcaa849c65bca8e21982cadb05f584ae058"
 SUPPORTED_EXE_SIZE = 16_084_808
-EXPECTED_PROBE_COUNT = 12
+EXPECTED_PROBE_COUNT = 16
 REQUIRED_CAPSTONE = "5.0.3"
 
 
@@ -50,10 +49,32 @@ def _read_json(path: Path, description: str):
         raise GenerationError(f"Cannot read {description} as JSON: {path} ({exc})") from exc
 
 
-def _git_blob_sha(path: Path) -> str:
-    data = path.read_bytes()
-    header = f"blob {len(data)}\0".encode("ascii")
-    return hashlib.sha1(header + data).hexdigest()
+def _git_blob_sha(checkout: Path, path: Path) -> str:
+    """Return the pinned Git blob id while rejecting semantic worktree edits.
+
+    Git for Windows may check JSON/text files out with CRLF line endings. Hashing
+    those working-tree bytes directly would reject a clean checkout even though
+    the object in the pinned commit is unchanged.
+    """
+    try:
+        relative = path.relative_to(checkout).as_posix()
+        blob = subprocess.run(
+            ["git", "-C", str(checkout), "rev-parse", f"HEAD:{relative}"],
+            check=True,
+            capture_output=True,
+            text=True,
+        ).stdout.strip()
+        status = subprocess.run(
+            ["git", "-C", str(checkout), "status", "--porcelain", "--", relative],
+            check=True,
+            capture_output=True,
+            text=True,
+        ).stdout
+    except (OSError, subprocess.CalledProcessError) as exc:
+        raise GenerationError(f"Cannot verify pinned Git input {path}: {exc}") from exc
+    if status:
+        raise GenerationError(f"Pinned input has local modifications: {path}")
+    return blob
 
 
 def _check_dependencies() -> None:
@@ -86,7 +107,7 @@ def _check_upstream(upstream: Path) -> Path:
     generator = upstream / "tools" / "recomp.py"
     if not generator.is_file():
         raise GenerationError(f"Missing upstream generator: {generator}")
-    if _git_blob_sha(generator) != GENERATOR_BLOB_SHA:
+    if _git_blob_sha(upstream, generator) != GENERATOR_BLOB_SHA:
         raise GenerationError(
             f"The upstream generator file has local modifications or does not match the audited snapshot: {generator}"
         )
@@ -130,9 +151,9 @@ def _check_metadata(metadata: Path) -> tuple[Path, Path]:
         raise GenerationError(f"Missing function metadata: {units}")
     if not image_check.is_file():
         raise GenerationError(f"Missing executable fingerprint metadata: {image_check}")
-    if _git_blob_sha(units) != UNITS_BLOB_SHA:
+    if _git_blob_sha(metadata, units) != UNITS_BLOB_SHA:
         raise GenerationError(f"Function metadata does not match the audited snapshot: {units}")
-    if _git_blob_sha(image_check) != IMAGE_CHECK_BLOB_SHA:
+    if _git_blob_sha(metadata, image_check) != IMAGE_CHECK_BLOB_SHA:
         raise GenerationError(f"Executable fingerprints do not match the audited snapshot: {image_check}")
     units_data = _read_json(units, "function metadata")
     if not isinstance(units_data, (dict, list)) or not units_data:

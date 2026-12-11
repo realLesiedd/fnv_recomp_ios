@@ -1,11 +1,14 @@
 #import <UIKit/UIKit.h>
 #import <stdlib.h>
 #import <string.h>
+#import <stdatomic.h>
 #import "platform.h"
 #import "FNVMetalView.h"
 
 static __weak FNVMetalView *g_metal_view;
-static int g_last_present_ok;
+static _Atomic int g_last_present_ok;
+static _Atomic int g_quit_requested;
+static _Atomic int g_enter_pending;
 
 void fnv_ios_platform_attach(FNVMetalView *view) {
     g_metal_view = view;
@@ -25,16 +28,16 @@ int plat_gpu_window(void) {
 }
 
 void plat_present(const uint32_t *bgra, int w, int h, int pitch_bytes) {
-    FNVMetalView *view = g_metal_view;
-    if (!view) {
-        g_last_present_ok = 0;
-        return;
-    }
-    g_last_present_ok = [view presentBGRA:bgra width:w height:h pitchBytes:pitch_bytes] ? 1 : 0;
+    void (^present)(void) = ^{
+        FNVMetalView *view = g_metal_view;
+        atomic_store(&g_last_present_ok, view && [view presentBGRA:bgra width:w height:h pitchBytes:pitch_bytes]);
+    };
+    if ([NSThread isMainThread]) present();
+    else dispatch_sync(dispatch_get_main_queue(), present);
 }
 
 int fnv_ios_platform_last_present_ok(void) {
-    return g_last_present_ok;
+    return atomic_load(&g_last_present_ok);
 }
 
 int fnv_ios_run_present_test(void) {
@@ -73,10 +76,22 @@ int fnv_ios_run_present_test(void) {
     return fnv_ios_platform_last_present_ok();
 }
 
-/* Native UIKit owns its event loop. These functions are conservative placeholders
- * until the iOS touch/controller/audio backends are wired to the game runtime. */
+void fnv_ios_runtime_request_stop(void) {
+    atomic_store(&g_quit_requested, 1);
+}
+
+void fnv_ios_platform_reset_quit(void) {
+    atomic_store(&g_quit_requested, 0);
+    atomic_store(&g_enter_pending, 0);
+}
+
+void fnv_ios_platform_tap(void) {
+    atomic_store(&g_enter_pending, 1);
+}
+
+/* Native UIKit owns its event loop; the worker observes this through PeekMessage. */
 void plat_pump(void) {}
-int plat_quit_requested(void) { return 0; }
+int plat_quit_requested(void) { return atomic_load(&g_quit_requested); }
 int plat_pad(int index, PlatPad *out, uint32_t *packet) {
     (void)index; (void)out; (void)packet; return 0;
 }
@@ -84,7 +99,10 @@ void plat_rumble(int index, uint16_t low, uint16_t high) { (void)index; (void)lo
 void plat_pad_light(uint8_t r, uint8_t g, uint8_t b) { (void)r; (void)g; (void)b; }
 void plat_pad_light_reset(void) {}
 void plat_pad_triggers(const uint8_t param[120]) { (void)param; }
-void plat_keys(uint8_t keys[256]) { memset(keys, 0, 256); }
+void plat_keys(uint8_t keys[256]) {
+    memset(keys, 0, 256);
+    if (atomic_exchange(&g_enter_pending, 0)) keys[0x1c] = 0x80; /* DIK_RETURN */
+}
 int plat_next_char(void) { return -1; }
 void plat_mouse(int32_t *dx, int32_t *dy, int32_t *dz, uint8_t buttons[8]) {
     if (dx) *dx = 0;

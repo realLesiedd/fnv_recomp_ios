@@ -4,6 +4,11 @@ All notable project changes are recorded here. Entries distinguish code/build mi
 
 ## [0.2.0-dev] — 2026-12-10
 
+### In progress — 2026-12-11
+- Local generation passed all 16 pinned executable probes and produced 219 function source files (about 429 MB total). Generated code remains outside the public repository.
+- Added an opt-in iOS game app target with a worker-thread runtime bootstrap, app-container paths, touch-to-Return input, and an on-screen presentation FPS counter. Compilation with generated code and physical-device startup have not yet been verified; no gameplay or menu claim is made.
+- With the user's explicit authorization, the generated sources may be staged only in their private repository for private macOS CI. The original executable and Data folder remain local.
+
 ### Project status
 - Added a local-only generation command that checks pinned upstream/metadata revisions and supported executable size, validates required metadata and dependencies, stages output, and preserves the old output unless replacement is explicitly requested. A successful game-code generation remains unverified and generated sources are not linked into the iOS app.
 - Added an opt-in iOS ARM64 CMake object target for local generated game sources; hosted CI keeps it disabled.
@@ -12,6 +17,7 @@ All notable project changes are recorded here. Entries distinguish code/build mi
 
 ### Verified
 - Source-safety checks, iOS ARM64 compilation, unsigned smoke IPA packaging, and artifact upload passed in [GitHub Actions run #48665816304](https://github.com/realLesiedd/fnv_recomp_ios/actions/runs/48665816304). Artifact: `FNV-iOS-Smoke-IPA`. This is the bring-up/import app and contains no generated game code.
+- The executable size-validation source update also passed source-safety checks, iOS ARM64 compilation, unsigned smoke IPA packaging, and artifact upload in [GitHub Actions run #48668718933](https://github.com/realLesiedd/fnv_recomp_ios/actions/runs/48668718933). It still contains no generated game code.
 - User confirmed the executable and `Data` folder import successfully on a physical iPhone and remain present after force-quit/relaunch. The screenshot showed 15.3 MB for the executable, two top-level Data items, and 5/5 platform checks passing. Independent replacement remains unverified.
 
 ### Project tracking

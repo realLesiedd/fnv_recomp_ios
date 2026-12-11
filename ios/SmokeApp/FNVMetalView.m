@@ -1,5 +1,7 @@
 #import "FNVMetalView.h"
 
+extern void fnv_ios_platform_tap(void);
+
 @implementation FNVMetalView {
     id<MTLDevice> _device;
     id<MTLCommandQueue> _queue;
@@ -7,6 +9,13 @@
     NSUInteger _uploadWidth;
     NSUInteger _uploadHeight;
     NSUInteger _presentedFrameCount;
+}
+
+- (void)touchesBegan:(NSSet<UITouch *> *)touches withEvent:(UIEvent *)event {
+    (void)touches;
+    (void)event;
+    fnv_ios_platform_tap();
+    [super touchesBegan:touches withEvent:event];
 }
 
 + (Class)layerClass {

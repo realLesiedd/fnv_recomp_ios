@@ -46,6 +46,7 @@ target_include_directories(fnv_runtime_ios PRIVATE
 )
 target_compile_definitions(fnv_runtime_ios PRIVATE
     FNV_IOS=1
+    FNV_IOS_GAME_RUNTIME=1
     SDL_MAIN_HANDLED=1
     _DARWIN_C_SOURCE=1
 )
@@ -84,6 +85,11 @@ if(FNV_COMPILE_GENERATED_GAME)
     target_include_directories(fnv_generated_ios PRIVATE "${FNV_ROOT}/rt")
     target_compile_definitions(fnv_generated_ios PRIVATE FNV_IOS=1)
     message(STATUS "FNV: local generated sources enabled from ${FNV_GENERATED_DIR}")
+endif()
+
+option(FNV_BUILD_LOCAL_GAME_APP "Build the iOS app that starts the generated FNV runtime" OFF)
+if(FNV_BUILD_LOCAL_GAME_APP AND NOT FNV_COMPILE_GENERATED_GAME)
+    message(FATAL_ERROR "FNV_BUILD_LOCAL_GAME_APP requires FNV_COMPILE_GENERATED_GAME=ON and local generated sources.")
 endif()
 
 # iOS implements rt/platform.h natively with UIKit and CAMetalLayer. This is
@@ -140,3 +146,30 @@ target_link_libraries(FNVRecompSmoke PRIVATE
     "-framework Metal"
     "-framework QuartzCore"
 )
+
+if(FNV_BUILD_LOCAL_GAME_APP)
+    add_executable(FNVRecompGame MACOSX_BUNDLE GameApp/main.m)
+    target_include_directories(FNVRecompGame PRIVATE
+        "${FNV_ROOT}/rt"
+        "${CMAKE_CURRENT_LIST_DIR}/SmokeApp"
+    )
+    target_compile_options(FNVRecompGame PRIVATE -fobjc-arc)
+    set_target_properties(FNVRecompGame PROPERTIES
+        OUTPUT_NAME "FNVRecompGame"
+        MACOSX_BUNDLE_INFO_PLIST "${CMAKE_CURRENT_LIST_DIR}/GameApp/Info.plist.in"
+        XCODE_ATTRIBUTE_CODE_SIGNING_ALLOWED "NO"
+        XCODE_ATTRIBUTE_CODE_SIGNING_REQUIRED "NO"
+        XCODE_ATTRIBUTE_IPHONEOS_DEPLOYMENT_TARGET "16.0"
+    )
+    target_link_libraries(FNVRecompGame PRIVATE
+        fnv_runtime_ios
+        fnv_generated_ios
+        fnv_platform_ios
+        ${FFMPEG_AVCODEC_LIBRARY}
+        ${FFMPEG_AVUTIL_LIBRARY}
+        "-framework UIKit"
+        "-framework Foundation"
+        "-framework Metal"
+        "-framework QuartzCore"
+    )
+endif()
