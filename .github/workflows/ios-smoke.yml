@@ -1,0 +1,71 @@
+name: iOS arm64 runtime smoke
+
+on:
+  push:
+    branches: [ios/port-foundation]
+    paths:
+      - "ios/**"
+      - "rt/**"
+      - "tools/**"
+      - ".github/workflows/ios-smoke.yml"
+      - "CMakeLists.txt"
+      - ".gitignore"
+  workflow_dispatch:
+
+concurrency:
+  group: fnv-ios-smoke-build-${{ github.ref }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  source-safety:
+    name: Source and game-data safety
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Ensure private game inputs are not tracked
+        shell: bash
+        run: |
+          if git ls-files | grep -E '(^|/)(FalloutNV\.exe|Data/|Saves/|gen/|game/|user/)|(^|/)\.gen\.(staging|backup)-'; then
+            echo "Private game inputs or generated code must not be committed." >&2
+            exit 1
+          fi
+          test -f .gitignore
+          grep -qx 'FalloutNV.exe' .gitignore
+          grep -qx 'gen/' .gitignore
+          grep -Fqx '.gen.staging-*/' .gitignore
+          grep -Fqx '.gen.backup-*/' .gitignore
+
+  ios-arm64:
+    name: Compile runtime and package iOS smoke app
+    runs-on: macos-latest
+    needs: source-safety
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install build tools
+        run: brew install cmake ninja
+      - name: Build FFmpeg Bink decoders for iOS arm64
+        run: bash tools/build_ffmpeg_ios.sh "$RUNNER_TEMP/ffmpeg-ios"
+      - name: Configure iOS device build
+        run: |
+          cmake -S ios -B "$RUNNER_TEMP/fnv-ios-build" -G Ninja \
+            -DCMAKE_SYSTEM_NAME=iOS \
+            -DCMAKE_OSX_SYSROOT=iphoneos \
+            -DCMAKE_OSX_ARCHITECTURES=arm64 \
+            -DCMAKE_OSX_DEPLOYMENT_TARGET=16.0 \
+            -DCMAKE_BUILD_TYPE=Release \
+            -DFFMPEG_ROOT="$RUNNER_TEMP/ffmpeg-ios"
+      - name: Compile the iOS runtime and app bundle
+        run: cmake --build "$RUNNER_TEMP/fnv-ios-build" --parallel 4
+      - name: Package unsigned IPA
+        run: bash tools/package_ios_smoke.sh "$RUNNER_TEMP/fnv-ios-build" "$RUNNER_TEMP/fnv-ios-dist"
+      - name: Upload IPA
+        uses: actions/upload-artifact@v4
+        with:
+          name: FNV-iOS-Smoke-IPA
+          path: ${{ runner.temp }}/fnv-ios-dist/FNV-iOS-Smoke.ipa
+          if-no-files-found: error
+          retention-days: 14
