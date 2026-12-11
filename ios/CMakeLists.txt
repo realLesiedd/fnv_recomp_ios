@@ -32,8 +32,8 @@ endforeach()
 message(STATUS "FNV: using FFmpeg headers and static libraries from ${FFMPEG_ROOT}")
 
 # Compile the actual FNV Windows-API/runtime and D3D9 software-renderer sources
-# as arm64 iOS objects. The generated gen/ tree is deliberately absent: it is
-# created locally from the owner's own FalloutNV.exe and is never uploaded to CI.
+# as arm64 iOS objects. Generated sources are optional and remain absent from
+# the public source-only target; a private build may opt in after local generation.
 file(GLOB FNV_RUNTIME_SOURCES CONFIGURE_DEPENDS "${FNV_ROOT}/rt/*.c")
 list(REMOVE_ITEM FNV_RUNTIME_SOURCES
     "${FNV_ROOT}/rt/platform_null.c"
@@ -61,10 +61,9 @@ target_link_libraries(fnv_runtime_ios PRIVATE
 )
 
 # Generated code contains the user's game-specific translation. Keep this
-# disabled in hosted builds; a local developer can opt in after running the
-# local-only generator. This target compiles the sources for ARM64 but does not
-# yet attach them to the smoke app or start the game runtime.
-option(FNV_COMPILE_GENERATED_GAME "Compile local generated game C sources for iOS ARM64" OFF)
+# disabled in public/source-only builds; private macOS CI may opt in after
+# local generation. The game app target below links the objects and starts runtime.
+option(FNV_COMPILE_GENERATED_GAME "Compile private generated game C sources for iOS ARM64" OFF)
 set(FNV_GENERATED_DIR "${FNV_ROOT}/gen" CACHE PATH "Local generated FNV C source directory")
 if(FNV_COMPILE_GENERATED_GAME)
     file(GLOB FNV_GENERATED_FUNCTIONS CONFIGURE_DEPENDS "${FNV_GENERATED_DIR}/funcs_*.c")
