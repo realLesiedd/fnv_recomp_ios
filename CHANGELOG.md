@@ -10,7 +10,8 @@ All notable project changes are recorded here. Entries distinguish code/build mi
 - With the user's explicit authorization, the generated sources may be staged only in their private repository for private macOS CI. The original executable and Data folder remain local.
 - The updated public source-only iOS build passed safety checks, runtime/app compilation, IPA packaging, and artifact upload in [Actions run #48679047687](https://github.com/realLesiedd/fnv_recomp_ios/actions/runs/48679047687). This IPA contains no generated game code.
 - After adding the embedded assets and CGRect link fix, public source-only run [#48680420489](https://github.com/realLesiedd/fnv_recomp_ios/actions/runs/48680420489) also passed; its artifact contains no generated game code.
-- The latest public docs/status update also passed source-safety checks, iOS compilation, and IPA packaging in [run #48681669961](https://github.com/realLesiedd/fnv_recomp_ios/actions/runs/48681669961); the artifact remains source-only.
+- The latest public docs/status update passed source-safety checks, iOS compilation, and IPA packaging in [run #48681669961](https://github.com/realLesiedd/fnv_recomp_ios/actions/runs/48681669961); the artifact remains source-only.
+- The iOS target documentation/comment update passed source-safety checks, iOS compilation, IPA packaging, and upload in [run #48682214383](https://github.com/realLesiedd/fnv_recomp_ios/actions/runs/48682214383); the artifact remains source-only.
 - The first private generated-code link exposed missing embedded asset definitions and a UIKit CGRect reference; added upstream asset embedding and replaced the CGRect constant.
 - Private macOS run [#48679646489](https://github.com/realLesiedd/fnv_recomp_ps5/actions/runs/48679646489) then compiled and linked the generated game app and packaged unsigned artifact `FNV-iOS-Menu-Private` (19.1 MB; expires 2026-12-18). Physical iPhone startup and the main menu remain unverified.
 
