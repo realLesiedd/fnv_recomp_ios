@@ -39,7 +39,7 @@ static NSString *DocumentsPath(void) {
     [super viewDidLoad];
     self.view.backgroundColor = UIColor.blackColor;
 
-    _gameView = [[FNVMetalView alloc] initWithFrame:CGRectZero];
+    _gameView = [[FNVMetalView alloc] initWithFrame:CGRectMake(0, 0, 0, 0)];
     _gameView.translatesAutoresizingMaskIntoConstraints = NO;
     [self.view addSubview:_gameView];
     [NSLayoutConstraint activateConstraints:@[

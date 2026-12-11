@@ -18,6 +18,7 @@ Last updated: 2026-12-11
 - [x] User confirmed on a physical iPhone that the executable (15.3 MB) and `Data` folder (two top-level items) import successfully and remain present after force-quit/relaunch; the screenshot showed 5/5 platform checks passing.
 - [x] Local GOG executable 1.4.0.525 passed all 16 pinned generation probes; 219 function source files were produced (about 429 MB total generated output).
 - [ ] Compile/link generated game sources and the new opt-in game app target in private macOS CI.
+- [x] Generated C and runtime compile reached the linker in private CI; first link identified missing embedded-asset definitions and a CGRect symbol. Fix is in source; private rerun pending.
 - [ ] Install and run the game app on iPhone; verify the actual menu options and on-screen FPS.
 - [ ] Verify independent replacement of the executable and Data imports.
 

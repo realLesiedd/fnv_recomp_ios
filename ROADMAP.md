@@ -32,6 +32,7 @@ Last updated: 2026-12-11. This roadmap is maintained in GitHub alongside the cod
 - [x] Run the command with the supported local executable and pinned checkouts; all 16 of 16 fingerprint probes passed and 219 function files were generated (about 429 MB total output).
 - [x] Keep the original executable and Data folder local. Under the user's explicit exception, generated code may be sent only to a private repository and private hosted macOS CI; it must never enter this public repository or its CI.
 - [ ] Compile the generated C sources for iOS ARM64 through the opt-in game app target in private CI. Public source-only runtime/app compile passed in [run #48679047687](https://github.com/realLesiedd/fnv_recomp_ios/actions/runs/48679047687).
+- [x] Compile generated C sources: first private run completed compilation and exposed two final link issues (assets and CGRect); fixes added, rerun pending.
 - [ ] Link the generated objects into the actual iOS game app and package an IPA.
 - [ ] Document validation, storage size, progress, cancellation, and recovery.
 - Note: upstream estimates about 370 MB of generated C and about 20 CPU-minutes to compile on its Linux development setup; no Apple Silicon/iPhone timing is available. The generated source has not yet compiled or linked in the iOS app.

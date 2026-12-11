@@ -148,7 +148,17 @@ target_link_libraries(FNVRecompSmoke PRIVATE
 )
 
 if(FNV_BUILD_LOCAL_GAME_APP)
-    add_executable(FNVRecompGame MACOSX_BUNDLE GameApp/main.m)
+    find_package(Python3 COMPONENTS Interpreter REQUIRED)
+    file(GLOB_RECURSE FNV_APP_ASSET_FILES CONFIGURE_DEPENDS "${FNV_ROOT}/assets/*")
+    set(FNV_APP_ASSETS_C "${CMAKE_CURRENT_BINARY_DIR}/fnv_embedded_assets.c")
+    add_custom_command(
+        OUTPUT "${FNV_APP_ASSETS_C}"
+        COMMAND Python3::Interpreter "${FNV_ROOT}/tools/embed_assets.py"
+            "${FNV_ROOT}/assets" "${FNV_APP_ASSETS_C}"
+        DEPENDS "${FNV_ROOT}/tools/embed_assets.py" ${FNV_APP_ASSET_FILES}
+        VERBATIM
+    )
+    add_executable(FNVRecompGame MACOSX_BUNDLE GameApp/main.m "${FNV_APP_ASSETS_C}")
     target_include_directories(FNVRecompGame PRIVATE
         "${FNV_ROOT}/rt"
         "${CMAKE_CURRENT_LIST_DIR}/SmokeApp"
