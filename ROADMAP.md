@@ -4,9 +4,9 @@ Last updated: 2026-12-11. This roadmap is maintained in GitHub alongside the cod
 
 ## Current milestone — Reach the actual New Vegas menu
 
-**Latest source-only build passed.** The unsigned iOS ARM64 smoke IPA built and uploaded in [Actions run #48687364551](https://github.com/realLesiedd/fnv_recomp_ios/actions/runs/48687364551). It does not include generated game code.
+**Latest source-only build passed.** The unsigned iOS ARM64 smoke IPA built and uploaded in [Actions run #48694933077](https://github.com/realLesiedd/fnv_recomp_ios/actions/runs/48694933077). Its safety job passed, and the artifact contains no generated game code.
 
-The latest packaged private IPA is [run #48687387261](https://github.com/realLesiedd/fnv_recomp_ps5/actions/runs/48687387261). Its device log recognizes GOG 1.4.0.525 and initializes D3D, then reports guest address `0x28` after `LeaveCriticalSection` returned at `0x00a01dd5`; the low-pointer guard did not fire, disproving the earlier invalid-lock-pointer hypothesis. No frame was presented. A v64 diagnostic build is being prepared to report the actual host fault PC and signal code.
+The latest v64 private IPA is [run #48694978512](https://github.com/realLesiedd/fnv_recomp_ps5/actions/runs/48694978512), artifact `FNV-iOS-Menu-Private` (19.1 MB; expires 2026-12-18 02:04 UTC). It compiled/linked generated game code and packaged successfully using public source commit `28f78d1`. v64 reports signal code and exact host fault PC, with symbol/offset when available. It needs a physical-device retest; the previous run faulted before its first frame, and the main menu remains unverified.
 
 | Work item | Status | Evidence / tracking |
 |---|---|---|
@@ -45,7 +45,8 @@ The latest packaged private IPA is [run #48687387261](https://github.com/realLes
 - [x] Compile/link generated game code into the opt-in iOS app and package an unsigned IPA in private macOS CI.
 - [x] Add separate executable and Data folder import controls to the game app; included in private run [#48683846111](https://github.com/realLesiedd/fnv_recomp_ps5/actions/runs/48683846111).
 - [x] Compile/package the EXE-specific picker and caller-address diagnostics in private run [#48687387261](https://github.com/realLesiedd/fnv_recomp_ps5/actions/runs/48687387261).
-- [ ] Build and install v64 diagnostics, then retest startup; current build faults after `LeaveCriticalSection` returns and before presenting any frames.
+- [x] Compile and package v64 diagnostics with the generated game app in private run [#48694978512](https://github.com/realLesiedd/fnv_recomp_ps5/actions/runs/48694978512).
+- [ ] Install v64 and retest startup; previous build faulted after `LeaveCriticalSection` returned and before presenting any frames.
 - [ ] Verify actual D3D9-rendered frames through the Metal view.
 - [ ] Reach the New Vegas main menu on a physical iPhone and verify the menu options are visible.
 - Tracking: [#4 local ARM64 generation](https://github.com/realLesiedd/fnv_recomp_ios/issues/4), [#5 runtime/lifecycle](https://github.com/realLesiedd/fnv_recomp_ios/issues/5).

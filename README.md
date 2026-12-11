@@ -2,7 +2,7 @@
 
 A dedicated iOS ARM64 port of the existing Fallout: New Vegas static recompilation project.
 
-**Current build:** the latest packaged private game IPA is in [macOS Actions run #48687387261](https://github.com/realLesiedd/fnv_recomp_ps5/actions/runs/48687387261), artifact `FNV-iOS-Menu-Private` (19.1 MB; expires 2026-12-18). The user's log from this build recognizes GOG 1.4.0.525, maps 87,340 functions, and creates the D3D device, but crashes before the first frame. It reports a guest fault at `0x28` after `LeaveCriticalSection` returned at guest address `0x00a01dd5`; the critical-section low-pointer guard did not fire, so the previous suspected invalid lock pointer was incorrect. A new private diagnostic build is being prepared to log the exact host fault PC and signal code. The actual menu remains unverified.
+**Current build:** v64 private game IPA [run #48694978512](https://github.com/realLesiedd/fnv_recomp_ps5/actions/runs/48694978512), artifact `FNV-iOS-Menu-Private` (19.1 MB; expires 2026-12-18 02:04 UTC). It adds the exact iOS host fault PC and signal code to the runtime log and successfully compiled/packaged with generated game code in private CI. It is ready for device retest. The previous device log recognized GOG 1.4.0.525 and created the D3D device, but faulted at guest address `0x28` before its first frame. The main menu remains unverified.
 
 ## Project tracking
 
@@ -32,7 +32,7 @@ In the earlier source-only smoke app, the user confirmed the executable (15.3 MB
 
 ## First game-menu milestone
 
-The target is the actual New Vegas main menu with its options visible. Local generation passed all 16 pinned fingerprints and produced 219 function source files (about 429 MB total). Compilation, linking, and packaging passed in private runs #48679646489, #48683846111, and #48687387261. The device log confirms D3D device creation but no frame; the fault occurs after `LeaveCriticalSection` returns, and the exact host PC is not yet logged. A v64 diagnostic build is in progress. Generated code remains only in the user's private repository; original game files remain local.
+The target is the actual New Vegas main menu with its options visible. Local generation passed all 16 pinned fingerprints and produced 219 function source files (about 429 MB total). The v64 runtime diagnostics and generated game app compiled, linked, and packaged in private run #48694978512. The previous device log confirms D3D device creation but no frame; v64 is ready to capture the exact host fault PC if the crash repeats. Generated code remains only in the user's private repository; original game files remain local.
 
 ## Technical direction
 

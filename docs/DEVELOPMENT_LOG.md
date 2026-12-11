@@ -39,9 +39,11 @@
 - It then faulted at guest address `0x28`; the last API was `LeaveCriticalSection`, whose logged return address is `0x00a01dd5`. The low-pointer guard did not fire. The API therefore returned before the later fault, correcting the earlier inference that the critical-section argument was probably `0x1c`. The runtime stopped with exit code 3 and presented zero frames. Exact faulting host PC is not included in this log.
 - `Fallout_default.ini` and `VeryHigh.ini` are also missing from the imported game root, but the runtime continued past those warnings. Their role in this crash is not established.
 
-**Diagnostic build tested; next diagnostic pending**
+**v64 diagnostic build ready; device retest pending**
 - Private run [#48687387261](https://github.com/realLesiedd/fnv_recomp_ps5/actions/runs/48687387261) compiled and packaged the low-pointer guard and API return-address diagnostic, but the device log disproved that pointer hypothesis.
-- Added v64 diagnostics to report the signal code and exact host PC at the fault, with a symbol and offset when available. Public source-only and private generated-game compile/package runs are pending.
+- Added v64 diagnostics to report the signal code and exact host PC at the fault, with a symbol and offset when available. Apple's `ucontext.h` requires `_XOPEN_SOURCE`; the first public/private builds exposed this and the iOS feature-test definition fixed it.
+- Corrected public source-only run [#48694933077](https://github.com/realLesiedd/fnv_recomp_ios/actions/runs/48694933077) passed source/game-data safety, iOS ARM64 compilation, packaging, and upload. It contains no generated game code.
+- Private run [#48694978512](https://github.com/realLesiedd/fnv_recomp_ps5/actions/runs/48694978512) checked out public source commit `28f78d1e2843f94ca565bb289ca49838d1f44357`, compiled and linked all generated game sources, compiled the game app, packaged the unsigned IPA, and uploaded artifact `FNV-iOS-Menu-Private` (19.1 MB; ID 16478946097; expires 2026-12-18 02:04 UTC).
 - The EXE picker uses an extension-specific Uniform Type Identifier and imports a local copy; the same private build contains this update.
 - This IPA was installed and tested; it recognizes the EXE but still presents no game frame. No main menu is verified.
 
@@ -55,7 +57,6 @@
 - Corrected README, roadmap, changelog, and iOS status to remove the unsupported lock-pointer inference and state that no frame/menu has been reached.
 
 **Verification pending**
-- Public run [#48694669690](https://github.com/realLesiedd/fnv_recomp_ios/actions/runs/48694669690) passed source/game-data safety but failed compiling `rt/main.c`: Apple's `ucontext.h` requires `_XOPEN_SOURCE`. Added the iOS feature-test definition before the runtime headers; corrected public/private compile and package runs are pending.
 - Then have the user install the private artifact and capture the new `fnv.log`. Original game files remain local; generated game code stays only in the private repository/build path.
 
 **GitHub tracking**
