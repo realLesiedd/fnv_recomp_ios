@@ -15,6 +15,7 @@ Last updated: 2026-12-11
 - [x] Staged replacement implementation compiled and packaged in [GitHub Actions #48647884390](https://github.com/realLesiedd/fnv_recomp_ios/actions/runs/48647884390).
 - [x] Latest source-only iOS ARM64 smoke IPA, including executable-size validation, built and uploaded in [GitHub Actions #48668718933](https://github.com/realLesiedd/fnv_recomp_ios/actions/runs/48668718933); it does not include generated game code.
 - [x] Runtime bootstrap, game app source, and public source-safety checks compiled/packaged in source-only [GitHub Actions #48679047687](https://github.com/realLesiedd/fnv_recomp_ios/actions/runs/48679047687); the artifact contains no generated game code.
+- [x] Latest source-only documentation/build run [#48681669961](https://github.com/realLesiedd/fnv_recomp_ios/actions/runs/48681669961) passed safety checks, iOS compilation, IPA packaging, and upload; it contains no generated game code.
 - [x] User confirmed on a physical iPhone that the executable (15.3 MB) and `Data` folder (two top-level items) import successfully and remain present after force-quit/relaunch; the screenshot showed 5/5 platform checks passing.
 - [x] Local GOG executable 1.4.0.525 passed all 16 pinned generation probes; 219 function source files were produced (about 429 MB total generated output).
 - [x] Generated game C compiled and linked with the runtime; unsigned `FNV-iOS-Menu-Private` IPA packaged in private [run #48679646489](https://github.com/realLesiedd/fnv_recomp_ps5/actions/runs/48679646489); artifact expires 2026-12-18.
