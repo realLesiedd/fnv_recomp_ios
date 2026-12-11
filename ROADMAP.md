@@ -4,16 +4,16 @@ Last updated: 2026-12-11. This roadmap is maintained in GitHub alongside the cod
 
 ## Current milestone — Reach the actual New Vegas menu
 
-**Latest source-only build passed.** The unsigned iOS ARM64 smoke IPA built and uploaded in [Actions run #48683639667](https://github.com/realLesiedd/fnv_recomp_ios/actions/runs/48683639667). It does not include generated game code.
+**Latest source-only build passed.** The unsigned iOS ARM64 smoke IPA built and uploaded in [Actions run #48687364551](https://github.com/realLesiedd/fnv_recomp_ios/actions/runs/48687364551). It does not include generated game code.
 
-The latest successful private IPA, [run #48683846111](https://github.com/realLesiedd/fnv_recomp_ps5/actions/runs/48683846111), has direct EXE and Data import buttons. The user manually imported the supported EXE; the runtime recognized GOG 1.4.0.525, initialized D3D, then stopped at `LeaveCriticalSection` with an access at `0x28` (likely a critical-section pointer of `0x1c`) before presenting a frame. An EXE-specific picker fix and caller-address diagnostics are being built privately.
+The latest private IPA is [run #48687387261](https://github.com/realLesiedd/fnv_recomp_ps5/actions/runs/48687387261). It includes an EXE-specific Files picker and startup diagnostics. The previous device run recognized GOG 1.4.0.525 and initialized D3D, then stopped at `LeaveCriticalSection` with access at `0x28` before presenting a frame. Install the new artifact to retest file selection and capture the caller address if the fault repeats.
 
 | Work item | Status | Evidence / tracking |
 |---|---|---|
 | iOS ARM64 app target and packaging | Complete | [Actions run #48562332071](https://github.com/realLesiedd/fnv_recomp_ios/actions/runs/48562332071) |
 | Production guest-memory test | Passed on device (previous build) | [Development log](docs/DEVELOPMENT_LOG.md) |
 | Native Metal presentation test | Passed on device (previous build) | [Development log](docs/DEVELOPMENT_LOG.md) |
-| Separate executable / Data import UI | Data import works; manual EXE import works; picker retest pending | [Development log](docs/DEVELOPMENT_LOG.md), [Issue #3](https://github.com/realLesiedd/fnv_recomp_ios/issues/3) |
+| Separate executable / Data import UI | Data import works; manual EXE import works; EXE-specific picker built in [run #48687387261](https://github.com/realLesiedd/fnv_recomp_ps5/actions/runs/48687387261), device retest pending | [Development log](docs/DEVELOPMENT_LOG.md), [Issue #3](https://github.com/realLesiedd/fnv_recomp_ios/issues/3) |
 | Stage replacement before install and preserve prior import on copy/install failure | Built in [Actions run #48647884390](https://github.com/realLesiedd/fnv_recomp_ios/actions/runs/48647884390); device test pending | [Issue #3](https://github.com/realLesiedd/fnv_recomp_ios/issues/3) |
 | Confirm local import persistence and replacement on device | Smoke-app persistence passed; game-app EXE import and replacement remain pending | [Issue #3](https://github.com/realLesiedd/fnv_recomp_ios/issues/3) |
 
@@ -22,7 +22,7 @@ The latest successful private IPA, [run #48683846111](https://github.com/realLes
 ### 1. Verify game-file imports on device
 - [x] Import the game's `Data` folder in the game app; user confirms it works.
 - [x] Manually import the supported GOG executable; runtime log recognizes version 1.4.0.525.
-- [ ] Retest the extension-specific EXE picker in the game app.
+- [ ] Retest the extension-specific EXE picker in the game app using private build [#48687387261](https://github.com/realLesiedd/fnv_recomp_ps5/actions/runs/48687387261).
 - [ ] Confirm game-app import persistence after relaunch.
 - [ ] Confirm independent replacement behavior.
 - [ ] Confirm the files remain in the app's private container.
@@ -44,8 +44,8 @@ The latest successful private IPA, [run #48683846111](https://github.com/realLes
 - [x] Add an iOS-safe runtime entry point, app-container paths, and worker-thread startup; compiled in public/private macOS builds.
 - [x] Compile/link generated game code into the opt-in iOS app and package an unsigned IPA in private macOS CI.
 - [x] Add separate executable and Data folder import controls to the game app; included in private run [#48683846111](https://github.com/realLesiedd/fnv_recomp_ps5/actions/runs/48683846111).
-- [ ] Confirm the EXE-specific picker fix builds and allows selecting the file from Files.
-- [ ] Resolve startup crash: runtime stops at `LeaveCriticalSection` with an invalid low guest pointer before presenting any frames.
+- [x] Compile/package the EXE-specific picker and caller-address diagnostics in private run [#48687387261](https://github.com/realLesiedd/fnv_recomp_ps5/actions/runs/48687387261).
+- [ ] Retest startup with the new diagnostic; previous build stopped at `LeaveCriticalSection` before presenting any frames.
 - [ ] Verify actual D3D9-rendered frames through the Metal view.
 - [ ] Reach the New Vegas main menu on a physical iPhone and verify the menu options are visible.
 - Tracking: [#4 local ARM64 generation](https://github.com/realLesiedd/fnv_recomp_ios/issues/4), [#5 runtime/lifecycle](https://github.com/realLesiedd/fnv_recomp_ios/issues/5).

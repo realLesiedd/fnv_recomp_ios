@@ -18,13 +18,14 @@ Last updated: 2026-12-11
 - [x] Latest source-only documentation/build run [#48681669961](https://github.com/realLesiedd/fnv_recomp_ios/actions/runs/48681669961) passed safety checks, iOS compilation, IPA packaging, and upload; it contains no generated game code.
 - [x] Latest iOS target documentation/comment build [#48682214383](https://github.com/realLesiedd/fnv_recomp_ios/actions/runs/48682214383) passed all source-only checks and artifact upload; it contains no generated game code.
 - [x] Latest source-only iOS build [#48683639667](https://github.com/realLesiedd/fnv_recomp_ios/actions/runs/48683639667) passed source safety, iOS ARM64 compilation, packaging, and upload; it contains no generated game code.
+- [x] Caller-address diagnostic runtime changes passed source-safety checks, iOS ARM64 smoke compilation, packaging, and upload in [run #48687364551](https://github.com/realLesiedd/fnv_recomp_ios/actions/runs/48687364551); it contains no generated game code.
 - [x] In the earlier separate smoke app, the user confirmed the executable (15.3 MB) and `Data` folder (two top-level items) import successfully and remain present after force-quit/relaunch; the screenshot showed 5/5 platform checks passing. This does not verify game-app EXE import.
 - [x] Local GOG executable 1.4.0.525 passed all 16 pinned generation probes; 219 function source files were produced (about 429 MB total generated output).
-- [x] Generated game C compiled/linked, and the game app with direct import controls was packaged in private [run #48683846111](https://github.com/realLesiedd/fnv_recomp_ps5/actions/runs/48683846111); artifact expires 2026-12-18.
+- [x] Generated game C compiled/linked, and the game app with direct import controls, EXE-specific picker, and startup diagnostics was packaged in private [run #48687387261](https://github.com/realLesiedd/fnv_recomp_ps5/actions/runs/48687387261); artifact expires 2026-12-18.
 - [x] User confirmed Data-folder import works in the game app on iPhone.
-- [ ] Fix EXE selection in the game app's Files picker; user reports tapping the file does nothing. An extension-specific picker change is pending private build and device retest.
+- [x] Build EXE-specific Files picker and caller diagnostics in private run [#48687387261](https://github.com/realLesiedd/fnv_recomp_ps5/actions/runs/48687387261); physical-device selection retest pending.
 - [x] Manual EXE import and runtime startup tested: GOG 1.4.0.525 recognized, 87,340 functions mapped, D3D device created.
-- [ ] Resolve startup fault: `LeaveCriticalSection` received a low pointer (inferred `0x1c` from the access at `0x28`) and the runtime stopped with exit code 3 before any frame. Caller-address logging is being added.
+- [ ] Retest startup using the build with a low-pointer guard and last-API caller address. The previous run stopped at `LeaveCriticalSection` on access `0x28` before any frame.
 - [ ] Reach the actual menu options and verify on-screen FPS.
 - [ ] Verify independent replacement of the executable and Data imports.
 
@@ -38,7 +39,7 @@ Each is copied into the app's private container:
 - `Documents/GameInput/FalloutNV.exe`
 - `Documents/GameInput/Data/`
 
-The user confirms Data import works in the game app. The user manually imported the supported GOG EXE and started the runtime. The log confirms the executable was recognized, 87,340 functions mapped, and D3D device creation reached; the app then faulted during `LeaveCriticalSection` with access address `0x28` before any frames. Because the handler reads the critical-section owner at `cs + 12`, the pointer is likely `0x1c`; the next build will log this argument and the guest caller directly. The extension-specific picker fix and runtime diagnostics are pending private build/device retest. The earlier 15.3 MB import and persistence confirmation came from the separate smoke app, not this game app. No main menu has been shown.
+The user confirms Data import works in the game app. The user manually imported the supported GOG EXE and started the runtime. The log confirms the executable was recognized, 87,340 functions mapped, and D3D device creation reached; the app then faulted during `LeaveCriticalSection` with access address `0x28` before any frames. Since the handler first reads the critical-section owner at `cs + 12`, the pointer was likely `0x1c`. Private build [#48687387261](https://github.com/realLesiedd/fnv_recomp_ps5/actions/runs/48687387261) now logs a low pointer and its guest caller directly. The EXE-specific picker and the diagnostics still need physical-device retesting. The earlier 15.3 MB import and persistence confirmation came from the separate smoke app, not this game app. No main menu has been shown.
 
 ## Architecture
 

@@ -10,6 +10,7 @@
 **Verification and remaining gates**
 - Local generation completed successfully after all 16 pinned fingerprint probes passed.
 - Public source-only compile, safety checks, IPA packaging, and artifact upload passed in [Actions run #48679047687](https://github.com/realLesiedd/fnv_recomp_ios/actions/runs/48679047687). This build deliberately contains no generated game code.
+- After adding the low-pointer guard and last-API return-address output, source-safety checks, iOS ARM64 smoke compilation, packaging, and upload passed in public [run #48687364551](https://github.com/realLesiedd/fnv_recomp_ios/actions/runs/48687364551). It contains no generated game code; the private game target still needs compilation.
 - Private macOS run [#48679646489](https://github.com/realLesiedd/fnv_recomp_ps5/actions/runs/48679646489) first failed at link because embedded asset symbols (`g_assets`, `g_nassets`) and `CGRectZero` were missing. After adding asset embedding and replacing the CGRect reference, attempt 2 succeeded: generated code compiled, `FNVRecompGame` linked, and unsigned IPA `FNV-iOS-Menu-Private` (19.1 MB) uploaded. Artifact expires 2026-12-18.
 - The first linked IPA did not provide in-app file import. A later private build with import controls was installed. The user confirms Data import works and manually imported the supported GOG EXE; it was recognized, but runtime startup crashed before rendering a frame.
 - No actual main menu or gameplay has been confirmed.
@@ -25,8 +26,9 @@
 
 **Follow-up in progress**
 - Changed the executable picker to request a dynamic Uniform Type Identifier for the `.exe` extension (with a generic binary-data fallback), and to import a local copy from Files. This addresses providers that do not classify Windows executables as `public.item`.
-- Private run [#48686711067](https://github.com/realLesiedd/fnv_recomp_ps5/actions/runs/48686711067) compiled all generated game C files but failed while compiling `GameApp/main.m`: this Objective-C SDK exposes the binary data type as `UTTypeData`, not `UTType.data`. Corrected the fallback to the Objective-C constant; a fresh private build and device picker test are pending.
-- The public source-only CI does not compile the private `FNVRecompGame` target. The private build is also needed to compile and package the caller-address diagnostics.
+- Private run [#48686711067](https://github.com/realLesiedd/fnv_recomp_ps5/actions/runs/48686711067) compiled all generated game C files but failed while compiling `GameApp/main.m`: this Objective-C SDK exposes the binary data type as `UTTypeData`, not `UTType.data`. Corrected the fallback to the Objective-C constant.
+- Private run [#48687387261](https://github.com/realLesiedd/fnv_recomp_ps5/actions/runs/48687387261) then compiled/linked generated code, compiled the game app, packaged the unsigned IPA, and uploaded artifact `FNV-iOS-Menu-Private` (19.1 MB; expires 2026-12-18). It includes the corrected EXE picker and low-pointer/caller-address diagnostics.
+- The public source-only CI does not compile the private `FNVRecompGame` target. The private run above is the compile/package evidence for the game app.
 - Runtime startup was attempted, but no rendered frame, menu, FPS activity, or gameplay is verified.
 
 ## 2026-12-11 — Diagnose first game-runtime startup
@@ -37,10 +39,10 @@
 - It then faulted at guest address `0x28` while `LeaveCriticalSection` was the last API called; the runtime stopped with exit code 3 and presented zero frames. `k_LeaveCriticalSection` first reads the owner at `cs + 12`, so the lock argument is likely `0x1c`; the existing log does not include that argument or the guest call site.
 - `Fallout_default.ini` and `VeryHigh.ini` are also missing from the imported game root, but the runtime continued past those warnings. Their role in this crash is not established.
 
-**Diagnostic change in progress**
-- Added a guard for impossible low critical-section pointers and included the API return address in fatal logs, so the next private build should report the invalid pointer and guest caller rather than only the resulting access fault.
-- The EXE picker is also being changed to use an extension-specific Uniform Type Identifier and import a local copy.
-- Private compilation and a device retest are pending. No game frame or main menu is verified.
+**Diagnostic build complete; device retest pending**
+- Added a guard for impossible low critical-section pointers and included the API return address in fatal logs. Private run [#48687387261](https://github.com/realLesiedd/fnv_recomp_ps5/actions/runs/48687387261) compiled and packaged these changes.
+- The EXE picker uses an extension-specific Uniform Type Identifier and imports a local copy; the same private build contains this update.
+- The user needs to install this IPA, retest EXE selection, and start the runtime again. No game frame or main menu is verified.
 
 **GitHub tracking**
 - The source fix and status will be recorded on public PR #2 without generated sources. Private CI build artifacts remain in the private repository.
